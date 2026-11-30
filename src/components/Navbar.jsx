@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useStore } from '../context/StoreContext';
 import { Search, ShoppingBag, Menu, X, ChevronDown, MessageCircle, Phone, Lock } from 'lucide-react';
 
@@ -22,6 +22,37 @@ export default function Navbar() {
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [brandsDropdownOpen, setBrandsDropdownOpen] = useState(false);
+  const [isHidden, setIsHidden] = useState(false);
+  const headerRef = useRef(null);
+
+  useEffect(() => {
+    const scrollThreshold = 8;
+    let previousY = Math.max(window.scrollY, 0);
+
+    const handleScroll = () => {
+      const currentY = Math.max(window.scrollY, 0);
+      const distance = currentY - previousY;
+
+      if (currentY <= scrollThreshold) {
+        previousY = currentY;
+        setIsHidden(false);
+        return;
+      }
+
+      if (Math.abs(distance) < scrollThreshold) return;
+
+      previousY = currentY;
+      setIsHidden(distance > 0);
+
+      if (distance > 0 && !headerRef.current?.querySelector(':focus-visible')) {
+        setMobileMenuOpen(false);
+        setBrandsDropdownOpen(false);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const brandOptions = [
     'All',
@@ -56,7 +87,14 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-white border-b border-gray-100 shadow-[0_2px_10px_rgba(0,0,0,0.04)] transition-all">
+    <header
+      ref={headerRef}
+      className={`sticky top-0 z-40 border-b border-gray-100 bg-white shadow-[0_2px_10px_rgba(0,0,0,0.04)] transition-[transform,opacity] duration-200 motion-reduce:transition-none ${
+        isHidden
+          ? 'pointer-events-none -translate-y-full opacity-0 has-[:focus-visible]:pointer-events-auto has-[:focus-visible]:translate-y-0 has-[:focus-visible]:opacity-100'
+          : ''
+      }`}
+    >
       <div className="max-w-[1440px] mx-auto px-3 sm:px-8 lg:px-16">
         <div className="flex items-center justify-between gap-2 h-16 sm:h-20">
           
@@ -215,7 +253,7 @@ export default function Navbar() {
 
         {/* Mobile menu dropdown */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-gray-100 py-4 px-2 space-y-3 bg-white animate-fadeIn">
+          <div className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] space-y-3 overflow-y-auto overscroll-contain border-t border-gray-100 bg-white px-5 py-4 shadow-lg sm:max-h-[calc(100dvh-5rem)] sm:px-10 md:hidden">
             <div className="relative mb-3">
               <input
                 type="text"
