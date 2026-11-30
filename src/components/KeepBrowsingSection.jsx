@@ -1,13 +1,18 @@
 import React from 'react';
+
 import { ArrowRight } from 'lucide-react';
 
+import { useStore } from '../context/StoreContext';
+
 export default function KeepBrowsingSection() {
+  const { navigateToBrands } = useStore();
+  const inventoryUrl = window.location.protocol === 'file:' ? '#/brands' : '/brands';
+
   const handleClick = (event) => {
-    const inventory = document.getElementById('collection-by-brands') || document.getElementById('catalog-section');
-    if (inventory) {
-      event.preventDefault();
-      inventory.scrollIntoView({ behavior: 'smooth' });
-    }
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+    event.preventDefault();
+    navigateToBrands('All');
   };
 
   return (
@@ -15,7 +20,7 @@ export default function KeepBrowsingSection() {
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
         
         <a
-          href="#collection-by-brands"
+          href={inventoryUrl}
           aria-label="View Full Inventory"
           onClick={handleClick}
           className="group block overflow-hidden rounded-[28px] bg-[#EDEAE4] pb-6 sm:pb-10"

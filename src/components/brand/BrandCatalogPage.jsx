@@ -263,10 +263,10 @@ export default function BrandCatalogPage({ onBackToHome }) {
                   onClick={() => handleBrandSelect(isSelected ? 'All' : brand.name)}
                   aria-label={brand.name}
                   aria-pressed={isSelected}
-                  className={`isolate flex h-[96px] items-center justify-center overflow-hidden rounded-[12px] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0D0D0D] sm:h-[109px] ${
+                  className={`isolate flex h-[96px] items-center justify-center overflow-hidden rounded-[12px] transition-[background-color,box-shadow] duration-200 motion-reduce:transition-none focus:bg-neutral-100 focus:shadow-sm focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-neutral-500 sm:h-[109px] ${
                     isSelected
-                      ? 'bg-[#D4D4D4] ring-2 ring-inset ring-[#0D0D0D]'
-                      : 'bg-[#E5E5E5] hover:bg-[#DCDCDC]'
+                      ? 'bg-neutral-100 shadow-sm'
+                      : 'bg-white hover:bg-neutral-100'
                   }`}
                 >
                   {/* Normalize the gray baked into the logo asset before blending with the button's background. */}

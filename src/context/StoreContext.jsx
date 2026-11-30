@@ -476,10 +476,9 @@ export function StoreProvider({ children }) {
   };
 
   const navigateToBrands = (brand = 'All') => {
-    if (brand && brand !== 'All') {
-      setSelectedBrand(brand);
-    }
-    setRoute({ page: 'brands', brand: brand || 'All' });
+    const targetBrand = brand || 'All';
+    setSelectedBrand(targetBrand);
+    setRoute({ page: 'brands', brand: targetBrand });
     setDetailProduct(null);
     setQuickViewProduct(null);
     try {
