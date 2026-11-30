@@ -259,18 +259,21 @@ export default function BrandCatalogPage({ onBackToHome }) {
               return (
                 <button
                   key={brand.slug}
+                  type="button"
                   onClick={() => handleBrandSelect(isSelected ? 'All' : brand.name)}
                   aria-label={brand.name}
-                  className={`relative flex items-center justify-center p-3 h-[96px] sm:h-[109px] rounded-[12px] transition-all duration-200 group cursor-pointer ${
+                  aria-pressed={isSelected}
+                  className={`isolate flex h-[96px] items-center justify-center overflow-hidden rounded-[12px] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0D0D0D] sm:h-[109px] ${
                     isSelected
-                      ? 'bg-white ring-2 ring-[#0D0D0D] shadow-sm'
+                      ? 'bg-[#D4D4D4] ring-2 ring-inset ring-[#0D0D0D]'
                       : 'bg-[#E5E5E5] hover:bg-[#DCDCDC]'
                   }`}
                 >
+                  {/* Normalize the gray baked into the logo asset before blending with the button's background. */}
                   <img
                     src={resolveAsset(brand.logo)}
-                    alt={brand.name}
-                    className="max-h-[50px] max-w-[126px] w-auto object-contain transition-transform group-hover:scale-105"
+                    alt=""
+                    className="h-auto w-full max-w-[190px] brightness-[1.114] mix-blend-multiply"
                     onError={(e) => {
                       e.currentTarget.style.display = 'none';
                     }}

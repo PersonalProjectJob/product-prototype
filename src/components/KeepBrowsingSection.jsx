@@ -2,21 +2,25 @@ import React from 'react';
 import { ArrowRight } from 'lucide-react';
 
 export default function KeepBrowsingSection() {
-  const handleClick = () => {
-    const el = document.getElementById('collection-by-brands') || document.getElementById('catalog-section');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  const handleClick = (event) => {
+    const inventory = document.getElementById('collection-by-brands') || document.getElementById('catalog-section');
+    if (inventory) {
+      event.preventDefault();
+      inventory.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   return (
     <section className="py-12 bg-white">
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* Figma Node 2057:1719 Container */}
-        <div
+        <a
+          href="#collection-by-brands"
+          aria-label="View Full Inventory"
           onClick={handleClick}
-          className="cursor-pointer group relative rounded-[28px] overflow-hidden shadow-sm border border-gray-100 bg-[#EAEAE8] p-6 sm:p-10 transition-all duration-300 hover:shadow-md"
+          className="group block overflow-hidden rounded-[28px] bg-[#EDEAE4] pb-6 sm:pb-10"
         >
-          <div className="mb-6 sm:mb-8">
+          <div className="px-6 pt-6 pb-6 sm:px-10 sm:pt-10 sm:pb-8">
             <span className="text-xs font-bold tracking-widest text-neutral-600 uppercase block mb-2">
               KEEP BROWSING
             </span>
@@ -26,20 +30,22 @@ export default function KeepBrowsingSection() {
               </h3>
               <div className="inline-flex items-center gap-2 text-sm font-semibold text-black group-hover:translate-x-1 transition-transform">
                 <span>View Full Inventory</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight aria-hidden="true" className="w-4 h-4" />
               </div>
             </div>
           </div>
 
-          {/* 9 Omega Watches Showcase from Figma */}
-          <div className="relative w-full overflow-x-auto pb-2">
-            <img
-              src="/figma-assets/keep-browsing.png"
-              alt="Shop thousands more watches on Ben Thanh Watch - Omega collections"
-              className="w-full h-auto min-w-[700px] object-contain group-hover:scale-[1.01] transition-transform duration-500"
-            />
+          <div className="overflow-x-auto">
+            {/* Frame only the watch row of the original Figma export. */}
+            <div className="relative aspect-[1232/180] min-w-[700px] overflow-hidden">
+              <img
+                src="/figma-assets/keep-browsing.png"
+                alt=""
+                className="absolute top-0 h-auto w-full -translate-y-1/2"
+              />
+            </div>
           </div>
-        </div>
+        </a>
 
       </div>
     </section>
