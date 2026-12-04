@@ -1,343 +1,349 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useStore } from '../context/StoreContext';
-import { Search, ShoppingBag, Menu, X, ChevronDown, MessageCircle, Phone, Lock } from 'lucide-react';
+import { ChevronDown, ChevronRight, Menu, X } from 'lucide-react';
+
+import { getFigmaWatchThumbnail, useStore } from '../context/StoreContext';
+import WhatsAppIcon from './common/WhatsAppIcon';
+
+const BRANDS = [
+  'Rolex', 'Chanel', 'Patek Philippe', 'Cartier', 'Omega', 'Breitling',
+  'IWC', 'TAG Heuer', 'Audemars Piguet', 'Rado', 'Casio', 'Tudor'
+];
+
+const FEATURED_COLLECTIONS = {
+  Rolex: [
+    { title: 'Cosmograph Daytona', collection: 'Daytona' },
+    { collection: 'Day-Date' },
+    { title: 'Deepsea', collection: 'Sea-Dweller', query: 'Deepsea' },
+    { collection: 'GMT-Master II' },
+    { collection: 'Land-Dweller' },
+    { collection: 'Oyster Perpetual' },
+    { collection: 'Sky-Dweller' },
+    { collection: 'Sea-Dweller', imageMatch: /^(?!.*deepsea)/i },
+    { collection: 'Yacht-Master', imageMatch: /^(?!.*yacht.master ii)/i },
+    { title: 'Yacht-Master II', collection: 'Yacht-Master', query: 'Yacht-Master II' }
+  ],
+  Omega: [
+    { title: 'Aqua Terra 150M', collection: 'Seamaster', query: 'Aqua Terra', image: 'aqua-terra.png' },
+    { title: 'Diver 300M', collection: 'Seamaster', query: 'Diver 300M', image: 'diver-300m.png' },
+    { title: 'Planet Ocean', collection: 'Seamaster', query: 'Planet Ocean' },
+    { title: 'Heritage Models', collection: 'Seamaster', query: 'Seamaster 300 ' },
+    { title: 'Moonwatch', collection: 'Speedmaster', query: 'Moonwatch' },
+    { title: 'Heritage Models', collection: 'Speedmaster', query: 'Speedmaster ’57' },
+    { title: 'Dark Side of the Moon', collection: 'Speedmaster', query: 'Dark Side of the Moon' },
+    { title: 'Speedmaster 38', collection: 'Speedmaster', query: 'Speedmaster 38' },
+    { collection: 'Constellation' },
+    { title: 'Prestige', collection: 'De Ville', query: 'Prestige' }
+  ]
+};
+
+const NAV_WIDTH = 'mx-auto max-w-[1320px] px-4 min-[1024px]:px-10';
+const FOCUS_FILL = 'focus-visible:[outline:none] forced-colors:focus-visible:[forced-color-adjust:none] forced-colors:focus-visible:!bg-[Highlight] forced-colors:focus-visible:!text-[HighlightText]';
+const LIGHT_FOCUS = `${FOCUS_FILL} focus-visible:bg-[#008A38]/20 focus-visible:text-[#005b2a]`;
+const MENU_FOCUS = `rounded-md transition-colors ${LIGHT_FOCUS}`;
+const SELECTED_BRAND = 'bg-[#008A38]/10 font-semibold text-[#00742f]';
+const BRAND_BUTTON = `flex min-h-11 w-full items-center justify-between gap-1 px-2.5 text-left text-sm hover:text-[#00742f] ${MENU_FOCUS}`;
+const DESKTOP_LINK = `-mx-2 inline-flex min-h-11 items-center px-2 text-sm font-semibold hover:text-[#008A38] ${MENU_FOCUS}`;
+const COMPACT_LINK = `flex min-h-16 w-full items-center justify-between px-2.5 text-left text-sm font-bold hover:text-[#008A38] ${MENU_FOCUS}`;
+const PANEL_HEIGHT = 'max-h-[calc(100dvh-9rem)] overflow-y-auto overscroll-contain';
+const SCROLL_THRESHOLD = 8;
+const CTA_MESSAGE = 'Xin chào Thanh Phuong Luxury Watch, tôi cần tư vấn đồng hồ!';
+
+function getCollectionCards(products, brand) {
+  const brandProducts = products.filter((watch) => watch.brand?.toLowerCase() === brand.toLowerCase());
+  const featured = FEATURED_COLLECTIONS[brand];
+  const collections = featured ?? [...new Set(brandProducts.map((watch) => watch.collection))]
+    .filter(Boolean)
+    .slice(0, 10)
+    .map((collection) => ({ collection }));
+
+  return collections.flatMap(({ title, collection, query, image, imageMatch }) => {
+    const product = brandProducts.find((watch) =>
+      watch.collection === collection &&
+      (!query || watch.name?.toLowerCase().includes(query.toLowerCase())) &&
+      (!imageMatch || imageMatch.test(watch.name))
+    );
+
+    return product ? [{ title: title || collection, collection, query, image, product }] : [];
+  });
+}
+
+function BrandChoices({ activeBrand, onPreview, onSelect }) {
+  return (
+    <ul className="grid grid-cols-2 gap-x-5 min-[1024px]:gap-x-7">
+      {BRANDS.map((brand) => (
+        <li key={brand}>
+          <button
+            type="button"
+            className={`${BRAND_BUTTON} ${activeBrand === brand ? SELECTED_BRAND : 'text-neutral-600'}`}
+            aria-pressed={onPreview ? activeBrand === brand : undefined}
+            aria-current={!onPreview && activeBrand === brand ? 'true' : undefined}
+            onPointerEnter={onPreview ? (event) => {
+              if (event.pointerType === 'mouse') onPreview(brand);
+            } : undefined}
+            onClick={() => onSelect(brand)}
+          >
+            {brand}
+            {activeBrand === brand && <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0" />}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function Navbar() {
   const {
-    cartCount,
-    cartSubtotalUSD,
-    formatPrice,
-    setIsCartOpen,
-    selectedBrand,
-    setSelectedBrand,
-    searchQuery,
-    setSearchQuery,
-    setIsTrackingOpen,
-    setIsAntiScamOpen,
-    setIsAdminOpen,
     getWhatsAppContactUrl,
+    navigateToBrands,
     navigateToHome,
-    navigateToBrands
+    products,
+    route,
+    selectedBrand,
+    setSearchQuery
   } = useStore();
-
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [brandsDropdownOpen, setBrandsDropdownOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState(null);
+  const [compactBrandsOpen, setCompactBrandsOpen] = useState(false);
+  const [previewBrand, setPreviewBrand] = useState('Omega');
+  const [sectionId, setSectionId] = useState(null);
   const [isHidden, setIsHidden] = useState(false);
   const headerRef = useRef(null);
+  const rowRef = useRef(null);
+  const desktopBrandsRef = useRef(null);
+  const compactMenuRef = useRef(null);
+  const compactBrandsRef = useRef(null);
+
+  const desktopOpen = openMenu === 'desktop';
+  const compactOpen = openMenu === 'compact';
+  const collectionCards = desktopOpen ? getCollectionCards(products, previewBrand) : [];
+  const contactUrl = getWhatsAppContactUrl(CTA_MESSAGE);
+
+  function closeMenus() {
+    setOpenMenu(null);
+    setCompactBrandsOpen(false);
+  }
 
   useEffect(() => {
-    const scrollThreshold = 8;
+    const desktop = window.matchMedia('(min-width: 1024px)');
     let previousY = Math.max(window.scrollY, 0);
-
+    const closeOnOutsidePress = (event) => {
+      if (!headerRef.current?.contains(event.target)) closeMenus();
+    };
     const handleScroll = () => {
       const currentY = Math.max(window.scrollY, 0);
       const distance = currentY - previousY;
 
-      if (currentY <= scrollThreshold) {
+      if (currentY <= SCROLL_THRESHOLD) {
         previousY = currentY;
         setIsHidden(false);
         return;
       }
 
-      if (Math.abs(distance) < scrollThreshold) return;
+      if (Math.abs(distance) < SCROLL_THRESHOLD) return;
 
       previousY = currentY;
-      setIsHidden(distance > 0);
-
-      if (distance > 0 && !headerRef.current?.querySelector(':focus-visible')) {
-        setMobileMenuOpen(false);
-        setBrandsDropdownOpen(false);
-      }
+      const movingDown = distance > 0;
+      setIsHidden(movingDown);
+      if (movingDown && !headerRef.current?.querySelector(':focus-visible')) closeMenus();
     };
 
+    desktop.addEventListener('change', closeMenus);
+    document.addEventListener('pointerdown', closeOnOutsidePress);
+    window.addEventListener('popstate', closeMenus);
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      desktop.removeEventListener('change', closeMenus);
+      document.removeEventListener('pointerdown', closeOnOutsidePress);
+      window.removeEventListener('popstate', closeMenus);
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
-  const brandOptions = [
-    'All',
-    'Rolex',
-    'Omega',
-    'Patek Philippe',
-    'Audemars Piguet',
-    'Cartier',
-    'Breitling',
-    'Hublot',
-    'Tudor',
-    'IWC'
-  ];
-
-  const handleBrandSelect = (brand) => {
-    setBrandsDropdownOpen(false);
-    setMobileMenuOpen(false);
-    if (navigateToBrands) {
-      navigateToBrands(brand);
-    } else {
-      setSelectedBrand(brand);
+  useEffect(() => {
+    if (!sectionId) return;
+    const section = document.getElementById(sectionId);
+    if (section) {
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({
+        top: section.getBoundingClientRect().top + window.scrollY - rowRef.current.offsetHeight,
+        behavior: prefersReducedMotion ? 'instant' : 'smooth'
+      });
     }
-  };
+    setSectionId(null);
+  }, [route, sectionId]);
 
-  const scrollToSection = (id) => {
-    setMobileMenuOpen(false);
-    if (navigateToHome) navigateToHome();
-    setTimeout(() => {
-      const el = document.getElementById(id);
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-    }, 100);
-  };
+  function goHome() {
+    closeMenus();
+    navigateToHome();
+  }
+
+  function goToSection(id) {
+    closeMenus();
+    if (route.page !== 'home') navigateToHome();
+    setSectionId(id);
+  }
+
+  function selectBrand(brand, collection, query) {
+    closeMenus();
+    setSearchQuery('');
+    navigateToBrands(brand, collection, query);
+  }
+
+  function toggleDesktopBrands() {
+    if (desktopOpen) {
+      closeMenus();
+    } else {
+      setPreviewBrand(BRANDS.includes(selectedBrand) ? selectedBrand : 'Omega');
+      setOpenMenu('desktop');
+    }
+  }
+
+  function handleEscape(event) {
+    if (event.key !== 'Escape' || !openMenu) return;
+    event.preventDefault();
+
+    if (compactOpen && compactBrandsOpen) {
+      setCompactBrandsOpen(false);
+      compactBrandsRef.current.focus();
+      return;
+    }
+
+    closeMenus();
+    (desktopOpen ? desktopBrandsRef : compactMenuRef).current.focus();
+  }
 
   return (
     <header
       ref={headerRef}
-      className={`sticky top-0 z-40 border-b border-gray-100 bg-white shadow-[0_2px_10px_rgba(0,0,0,0.04)] transition-[transform,opacity] duration-200 motion-reduce:transition-none ${
-        isHidden
-          ? 'pointer-events-none -translate-y-full opacity-0 has-[:focus-visible]:pointer-events-auto has-[:focus-visible]:translate-y-0 has-[:focus-visible]:opacity-100'
-          : ''
-      }`}
+      className={`sticky top-0 bg-white shadow-sm transition-[transform,opacity] duration-200 motion-reduce:transition-none ${openMenu ? 'z-[41]' : 'z-40 rounded-b-xl'} ${isHidden && !openMenu ? 'pointer-events-none -translate-y-full opacity-0 has-[:focus-visible]:pointer-events-auto has-[:focus-visible]:translate-y-0 has-[:focus-visible]:opacity-100' : ''}`}
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) closeMenus();
+      }}
+      onKeyDown={handleEscape}
     >
-      <div className="max-w-[1440px] mx-auto px-3 sm:px-8 lg:px-16">
-        <div className="flex items-center justify-between gap-2 h-16 sm:h-20">
-          
-          {/* Left Group: Mobile menu trigger + Brand Logo */}
-          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
-            <div className="flex items-center md:hidden flex-shrink-0">
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="p-1.5 sm:p-2 text-gray-800 hover:text-black focus:outline-none"
-                aria-label="Toggle menu"
-              >
-                {mobileMenuOpen ? <X className="w-5 h-5 sm:w-6 sm:h-6" /> : <Menu className="w-5 h-5 sm:w-6 sm:h-6" />}
-              </button>
-            </div>
+      <div ref={rowRef} className={`flex h-[72px] items-center justify-between gap-1 ${NAV_WIDTH}`}>
+        <button type="button" onClick={goHome} className={`-mx-2 flex min-h-11 shrink-0 items-center px-2 ${MENU_FOCUS}`}>
+          <img src="/figma-assets/benthanh-logo.png" alt="Ben Thanh Luxury home" width="81" height="40" />
+        </button>
 
-            {/* Brand Logo - Ben Thanh Luxury */}
-            <div className="flex items-center min-w-0">
-              <button
-                type="button"
-                onClick={() => {
-                  if (navigateToHome) navigateToHome();
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="flex items-center gap-1.5 sm:gap-3 group text-left focus:outline-none min-w-0"
-              >
-                <img
-                  src="/figma-assets/benthanh-logo.png"
-                  alt="BEN THANH Luxury"
-                  className="h-7 sm:h-10 w-auto object-contain transition-transform group-hover:scale-105 flex-shrink-0"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
-                />
-                <div className="flex flex-col min-w-0">
-                  <span className="font-heading tracking-wider sm:tracking-widest text-xs sm:text-lg lg:text-xl font-bold text-[#A88236] uppercase leading-tight whitespace-nowrap">
-                    BEN THANH
-                  </span>
-                  <span className="text-[7px] sm:text-[9px] tracking-[0.18em] sm:tracking-[0.3em] text-[#C4A052] uppercase font-light -mt-0.5 whitespace-nowrap">
-                    LUXURY WATCHES
-                  </span>
+        <nav aria-label="Main navigation" className="hidden items-center gap-10 min-[1024px]:flex min-[1320px]:gap-16">
+          <button type="button" onClick={goHome} className={DESKTOP_LINK} aria-current={route.page === 'home' ? 'page' : undefined}>Home</button>
+          <button
+            ref={desktopBrandsRef}
+            type="button"
+            className={`gap-2 ${DESKTOP_LINK}`}
+            aria-expanded={desktopOpen}
+            aria-controls="navbar-brand-panel"
+            onClick={toggleDesktopBrands}
+          >
+            Brands <ChevronDown aria-hidden="true" className={`h-4 w-4 ${desktopOpen ? 'rotate-180' : ''}`} />
+          </button>
+
+          <div
+            id="navbar-brand-panel"
+            hidden={!desktopOpen}
+            className={`absolute inset-x-0 top-full rounded-b-xl bg-[#ededed] shadow-md ${PANEL_HEIGHT}`}
+          >
+            {desktopOpen && (
+              <div className={`grid grid-cols-[minmax(14rem,27%)_minmax(0,1fr)] items-start gap-8 pb-10 pt-6 min-[1320px]:grid-cols-[25%_minmax(0,1fr)] min-[1320px]:gap-6 ${NAV_WIDTH}`}>
+                <div>
+                  <button type="button" onClick={() => selectBrand('All')} className={`mb-1 flex min-h-10 items-center px-2.5 text-left text-sm hover:text-[#008A38] ${MENU_FOCUS}`}>
+                    Luxury Watch Brands
+                  </button>
+                  <BrandChoices activeBrand={previewBrand} onPreview={setPreviewBrand} onSelect={setPreviewBrand} />
                 </div>
-              </button>
-            </div>
-          </div>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center space-x-6 lg:space-x-10 text-sm font-medium text-gray-900">
-            <button
-              onClick={() => {
-                if (navigateToHome) navigateToHome();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="hover:text-[#008A38] transition-colors"
-            >
-              Home
-            </button>
-
-            {/* Brands Dropdown */}
-            <div
-              className="relative group py-2"
-              onMouseEnter={() => setBrandsDropdownOpen(true)}
-              onMouseLeave={() => setBrandsDropdownOpen(false)}
-            >
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={() => {
-                    if (navigateToBrands) navigateToBrands('All');
-                    setBrandsDropdownOpen(false);
-                  }}
-                  className="hover:text-[#008A38] transition-colors font-medium text-sm"
-                >
-                  Brands
-                </button>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setBrandsDropdownOpen(!brandsDropdownOpen);
-                  }}
-                  className="p-1 text-gray-500 hover:text-[#008A38] transition-colors"
-                  aria-label="Toggle Brands menu"
-                >
-                  <ChevronDown className="w-3.5 h-3.5" />
-                </button>
+                <div className="min-w-0">
+                  <button type="button" onClick={() => selectBrand(previewBrand)} className={`mb-2 inline-flex min-h-10 items-center gap-3 px-2.5 text-left text-sm hover:text-[#008A38] ${MENU_FOCUS}`}>
+                    All {previewBrand} Collections <ChevronRight aria-hidden="true" className="h-4 w-4" />
+                  </button>
+                  <ul className="grid grid-cols-4 gap-x-3 gap-y-6 min-[1152px]:grid-cols-5 min-[1320px]:grid-cols-6">
+                    {collectionCards.map(({ title, collection, query, image, product }) => (
+                      <li key={query || collection}>
+                        <button
+                          type="button"
+                          onClick={() => selectBrand(previewBrand, collection, query)}
+                          className={`flex w-full flex-col gap-2 text-left hover:text-[#008A38] ${MENU_FOCUS}`}
+                        >
+                          <img
+                            src={image ? `/figma-assets/navbar/${image}` : product.primaryImage || getFigmaWatchThumbnail(product)}
+                            alt=""
+                            className={`aspect-[9/10] w-full rounded bg-neutral-200 ${image ? 'object-contain p-2' : 'object-cover'}`}
+                            onError={(event) => {
+                              const fallback = getFigmaWatchThumbnail(product);
+                              if (event.currentTarget.getAttribute('src') !== fallback) event.currentTarget.src = fallback;
+                            }}
+                          />
+                          <span className="text-sm leading-snug">
+                            {previewBrand === 'Omega' && title !== collection && <span className="block text-xs">{collection}</span>}
+                            {title}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
-
-              {brandsDropdownOpen && (
-                <div
-                  className="absolute top-full left-0 w-56 bg-white border border-gray-100 shadow-xl rounded-xl py-2 z-50 animate-fadeIn"
-                >
-                  {brandOptions.map((brand) => (
-                    <button
-                      key={brand}
-                      onClick={() => handleBrandSelect(brand)}
-                      className={`w-full text-left px-4 py-2 text-xs font-semibold uppercase tracking-wider transition-colors ${
-                        selectedBrand === brand
-                          ? 'bg-[#008A38]/10 text-[#008A38]'
-                          : 'text-gray-700 hover:bg-gray-50 hover:text-black'
-                      }`}
-                    >
-                      {brand}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <button
-              onClick={() => scrollToSection('why-us-light')}
-              className="hover:text-[#008A38] transition-colors"
-            >
-              Why Us
-            </button>
-
-            <button
-              onClick={() => scrollToSection('customer-reviews')}
-              className="hover:text-[#008A38] transition-colors"
-            >
-              Testimonials
-            </button>
-
-            <button
-              onClick={() => scrollToSection('footer')}
-              className="hover:text-[#008A38] transition-colors"
-            >
-              Contact
-            </button>
-          </nav>
-
-          {/* Right Action Stack: Search, Message Store CTA, Cart */}
-          <div className="flex items-center gap-1.5 sm:gap-4 flex-shrink-0">
-            {/* Search Input */}
-            <div className="relative hidden xl:block w-48">
-              <input
-                type="text"
-                placeholder="Search watches..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-gray-50 hover:bg-gray-100/80 text-xs px-3 py-2 pl-8 rounded-full border border-gray-200 focus:border-[#008A38] focus:bg-white focus:outline-none transition-all"
-              />
-              <Search className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-2.5" />
-            </div>
-
-            {/* Message Store CTA Button (Figma Button/Main) */}
-            <a
-              href={getWhatsAppContactUrl ? getWhatsAppContactUrl('Xin chào Thanh Phuong Luxury Watch, tôi cần tư vấn đồng hồ!') : 'https://wa.me/84977889986'}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 sm:gap-2 bg-[#008A38] hover:bg-[#00742f] text-white px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold shadow-sm transition-all duration-200 hover:shadow-md whitespace-nowrap flex-shrink-0"
-            >
-              <MessageCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-white flex-shrink-0" />
-              <span>Message Store</span>
-            </a>
+            )}
           </div>
+
+          <button type="button" onClick={() => goToSection('why-us-light')} className={DESKTOP_LINK}>Why Us</button>
+          <button type="button" onClick={() => goToSection('footer')} className={DESKTOP_LINK}>Contact</button>
+        </nav>
+
+        <div className="flex shrink-0 items-center gap-2">
+          <a
+            href={contactUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full bg-neutral-100 px-4 text-sm font-semibold text-[#008A38] transition-colors hover:bg-neutral-200 max-[359px]:px-2.5 min-[1024px]:bg-[#008A38] min-[1024px]:text-white min-[1024px]:hover:bg-[#00742f] min-[1024px]:focus-visible:bg-[#005b2a] min-[1024px]:focus-visible:text-white ${LIGHT_FOCUS}`}
+          >
+            Message Store <span aria-hidden="true"><WhatsAppIcon className="h-[18px] w-[18px] text-[#25D366]" /></span>
+          </a>
+          <button
+            ref={compactMenuRef}
+            type="button"
+            aria-label={compactOpen ? 'Close menu' : 'Open menu'}
+            aria-controls="navbar-compact-panel"
+            aria-expanded={compactOpen}
+            onClick={() => compactOpen ? closeMenus() : setOpenMenu('compact')}
+            className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border transition-colors focus-visible:border-transparent min-[1024px]:hidden ${LIGHT_FOCUS} ${compactOpen ? 'border-neutral-200 text-neutral-950 hover:bg-neutral-100' : 'border-neutral-950 bg-neutral-950 text-white hover:bg-neutral-800'}`}
+          >
+            {compactOpen ? <X aria-hidden="true" className="h-5 w-5" /> : <Menu aria-hidden="true" className="h-6 w-6" />}
+          </button>
         </div>
-
-        {/* Mobile menu dropdown */}
-        {mobileMenuOpen && (
-          <div className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] space-y-3 overflow-y-auto overscroll-contain border-t border-gray-100 bg-white px-5 py-4 shadow-lg sm:max-h-[calc(100dvh-5rem)] sm:px-10 md:hidden">
-            <div className="relative mb-3">
-              <input
-                type="text"
-                placeholder="Search watches..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-gray-50 text-sm px-4 py-2.5 pl-9 rounded-lg border border-gray-200 focus:outline-none"
-              />
-              <Search className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
-            </div>
-
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                if (navigateToHome) navigateToHome();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="block w-full text-left px-3 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50 rounded"
-            >
-              Home
-            </button>
-
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                if (navigateToBrands) navigateToBrands('All');
-              }}
-              className="block w-full text-left px-3 py-2 text-sm font-semibold text-[#008A38] hover:bg-emerald-50 rounded"
-            >
-              All Brands Catalog (991 Models)
-            </button>
-
-            <div className="px-3 py-1 text-xs font-bold uppercase tracking-wider text-gray-400">
-              Browse Brands
-            </div>
-            <div className="grid grid-cols-2 gap-1 px-3">
-              {brandOptions.map((b) => (
-                <button
-                  key={b}
-                  onClick={() => handleBrandSelect(b)}
-                  className={`text-left text-xs py-1.5 px-2 rounded font-medium ${
-                    selectedBrand === b ? 'bg-[#008A38]/10 text-[#008A38] font-bold' : 'text-gray-700'
-                  }`}
-                >
-                  {b}
-                </button>
-              ))}
-            </div>
-
-            <button
-              onClick={() => scrollToSection('why-us-light')}
-              className="block w-full text-left px-3 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50 rounded"
-            >
-              Why Us
-            </button>
-
-            <button
-              onClick={() => scrollToSection('customer-reviews')}
-              className="block w-full text-left px-3 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50 rounded"
-            >
-              Customer Reviews
-            </button>
-
-            <button
-              onClick={() => scrollToSection('footer')}
-              className="block w-full text-left px-3 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50 rounded"
-            >
-              Contact
-            </button>
-
-            <div className="pt-2">
-              <a
-                href={getWhatsAppContactUrl ? getWhatsAppContactUrl('Xin chào Thanh Phuong Luxury Watch, tôi cần tư vấn đồng hồ!') : 'https://wa.me/84977889986'}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full flex items-center justify-center gap-2 bg-[#008A38] text-white py-3 rounded-xl font-semibold text-sm"
-              >
-                <MessageCircle className="w-4 h-4 fill-white" />
-                <span>Message Store on WhatsApp</span>
-              </a>
-            </div>
-          </div>
-        )}
       </div>
+
+      <nav
+        id="navbar-compact-panel"
+        aria-label="Main navigation"
+        hidden={!compactOpen}
+        className={`absolute inset-x-0 top-full rounded-b-xl bg-white px-4 pb-4 pt-2 shadow-md min-[1024px]:hidden ${PANEL_HEIGHT}`}
+      >
+        <button type="button" onClick={goHome} className={COMPACT_LINK} aria-current={route.page === 'home' ? 'page' : undefined}>Home</button>
+        <button
+          ref={compactBrandsRef}
+          type="button"
+          className={COMPACT_LINK}
+          aria-expanded={compactBrandsOpen}
+          aria-controls="navbar-compact-brands"
+          onClick={() => setCompactBrandsOpen(!compactBrandsOpen)}
+        >
+          Brands <ChevronRight aria-hidden="true" className={`h-4 w-4 ${compactBrandsOpen ? 'rotate-90' : ''}`} />
+        </button>
+        <div id="navbar-compact-brands" hidden={!compactBrandsOpen}>
+          <BrandChoices activeBrand={selectedBrand} onSelect={selectBrand} />
+          <button
+            type="button"
+            onClick={() => selectBrand('All')}
+            aria-current={selectedBrand === 'All' ? 'true' : undefined}
+            className={`${BRAND_BUTTON} ${selectedBrand === 'All' ? SELECTED_BRAND : 'font-semibold'}`}
+          >
+            All Brands <ChevronRight aria-hidden="true" className="h-4 w-4" />
+          </button>
+        </div>
+        <button type="button" onClick={() => goToSection('why-us-light')} className={COMPACT_LINK}>Why Us</button>
+        <button type="button" onClick={() => goToSection('footer')} className={COMPACT_LINK}>Contact Us</button>
+      </nav>
     </header>
   );
 }

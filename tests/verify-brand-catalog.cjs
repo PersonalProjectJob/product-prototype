@@ -25,6 +25,7 @@ const path = require('path');
     console.log('Clicking "Brands" menu in Navbar...');
     const brandsNavBtn = await page.getByRole('button', { name: 'Brands', exact: true }).first();
     await brandsNavBtn.click();
+    await page.getByRole('button', { name: 'Luxury Watch Brands', exact: true }).click();
     await page.waitForTimeout(1000);
 
     // Verify URL
