@@ -146,21 +146,15 @@ export default function CollectionByBrandsSection() {
           {watch.name}
         </h3>
 
-        {/* Contact for Price (1-Click WhatsApp Push) */}
-        <div className="flex items-center justify-between mt-auto pt-1">
-          <button
-            type="button"
-            onClick={(e) => handleQuickWhatsApp(e, watch)}
-            className="inline-flex items-center gap-1.5 text-[14px] sm:text-[15px] leading-6 font-bold text-[#008A38] hover:text-[#00742f] transition-colors"
-            title="Bấm để đẩy toàn bộ thông tin đồng hồ qua WhatsApp và nhận báo giá"
-          >
-            <WhatsAppIcon className="w-4 h-4 text-[#25D366] flex-shrink-0" />
-            <span>Giá: Liên hệ</span>
-          </button>
-          <span className="text-[10px] text-emerald-700 font-medium uppercase tracking-wider">
-            4K QC Video
-          </span>
-        </div>
+        <button
+          type="button"
+          onClick={(e) => handleQuickWhatsApp(e, watch)}
+          aria-label={`Giá: Liên hệ về ${watch.name}`}
+          className="mt-auto inline-flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#00742f] px-3 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#005b2a] focus-visible:bg-[#c7e6d3] focus-visible:text-[#005b2a] focus-visible:[outline:none] forced-colors:focus-visible:[forced-color-adjust:none] forced-colors:focus-visible:!bg-[Highlight] forced-colors:focus-visible:!text-[HighlightText] sm:w-fit sm:text-sm"
+        >
+          <span aria-hidden="true"><WhatsAppIcon className="h-4 w-4" /></span>
+          <span>Giá: Liên hệ</span>
+        </button>
       </div>
     );
   };
