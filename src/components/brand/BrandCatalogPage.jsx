@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useStore } from '../../context/StoreContext';
 import ProductCard from '../ProductCard';
 import UnmatchedExperienceSection from '../UnmatchedExperienceSection';
+import CatalogSort from './CatalogSort';
 import {
   Search,
   Filter,
@@ -285,30 +286,13 @@ export default function BrandCatalogPage({ onBackToHome }) {
         </section>
 
         {/* 5. Listing Controls Bar (Figma Node 2170:1481) */}
-        <div className="flex items-center justify-between pt-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-2">
           {/* Left: Item Counter (Figma Node 2170:1482) */}
           <div className="text-[16px] font-normal text-[#0D0D0D]">
             {sortedWatches.length} items
           </div>
 
-          {/* Right: Sort Controls (Figma Node 2170:1483) */}
-          <div className="flex items-center gap-3">
-            <span className="text-[16px] font-normal text-[#0D0D0D]">Sort by:</span>
-            <div className="relative inline-flex items-center">
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                aria-label="Sort by"
-                className="appearance-none bg-[#262626] hover:bg-[#333] text-white text-sm font-medium h-10 pl-4 pr-9 rounded-lg cursor-pointer focus:outline-none transition-colors"
-              >
-                <option value="price-asc" className="bg-[#262626] text-white">Price, low to high</option>
-                <option value="price-desc" className="bg-[#262626] text-white">Price, high to low</option>
-                <option value="name-asc" className="bg-[#262626] text-white">Alphabetical: A-Z</option>
-                <option value="featured" className="bg-[#262626] text-white">Featured</option>
-              </select>
-              <ChevronDown className="w-4 h-4 text-white absolute right-3 pointer-events-none" />
-            </div>
-          </div>
+          <CatalogSort value={sortBy} onChange={setSortBy} />
         </div>
 
         {/* 6. Product Grid (Figma Node 2170:1486) with Lazy Loading (pageSize = 50, pageNumber = 1) */}
