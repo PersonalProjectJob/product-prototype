@@ -475,10 +475,10 @@ export function StoreProvider({ children }) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const navigateToBrands = (brand = 'All') => {
+  const navigateToBrands = (brand = 'All', collection = 'All', collectionQuery = '') => {
     const targetBrand = brand || 'All';
     setSelectedBrand(targetBrand);
-    setRoute({ page: 'brands', brand: targetBrand });
+    setRoute({ page: 'brands', brand: targetBrand, collection, collectionQuery });
     setDetailProduct(null);
     setQuickViewProduct(null);
     try {

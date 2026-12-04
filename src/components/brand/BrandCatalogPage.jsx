@@ -48,17 +48,22 @@ export default function BrandCatalogPage({ onBackToHome }) {
     setSelectedBrand,
     searchQuery,
     setSearchQuery,
+    route,
     navigateToHome
   } = useStore();
 
   const PAGE_SIZE = 50;
   const [pageNumber, setPageNumber] = useState(1);
-  const [selectedCollection, setSelectedCollection] = useState('All');
+  const [selectedCollection, setSelectedCollection] = useState(route.collection || 'All');
   const [sortBy, setSortBy] = useState('featured');
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
 
   const sentinelRef = useRef(null);
+
+  useEffect(() => {
+    setSelectedCollection(route.collection || 'All');
+  }, [route]);
 
   // Brand product counts
   const brandCounts = useMemo(() => {
@@ -89,6 +94,7 @@ export default function BrandCatalogPage({ onBackToHome }) {
 
   // Filter products
   const filteredWatches = useMemo(() => {
+    const collectionQuery = route.collectionQuery?.toLowerCase();
     return products.filter((w) => {
       // Brand filter
       if (selectedBrand !== 'All') {
@@ -101,6 +107,9 @@ export default function BrandCatalogPage({ onBackToHome }) {
 
       // Collection filter
       if (selectedCollection !== 'All' && w.collection !== selectedCollection) {
+        return false;
+      }
+      if (selectedCollection === route.collection && collectionQuery && !w.name?.toLowerCase().includes(collectionQuery)) {
         return false;
       }
 
@@ -119,7 +128,7 @@ export default function BrandCatalogPage({ onBackToHome }) {
 
       return true;
     });
-  }, [products, selectedBrand, selectedCollection, searchQuery]);
+  }, [products, selectedBrand, selectedCollection, searchQuery, route.collection, route.collectionQuery]);
 
   // Sort products
   const sortedWatches = useMemo(() => {
