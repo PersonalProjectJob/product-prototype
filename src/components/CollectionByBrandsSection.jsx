@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useStore, getFigmaWatchThumbnail } from '../context/StoreContext';
 import { Eye, ShoppingBag, Check } from 'lucide-react';
 import WhatsAppIcon from './common/WhatsAppIcon';
+import { ContactPriceButton } from './common/StorefrontAction';
 
 export default function CollectionByBrandsSection() {
   const { watches, addToCart, setQuickViewProduct, formatPrice, sendQuickProductToWhatsApp, navigateToProduct, navigateToBrands } = useStore();
@@ -146,15 +147,11 @@ export default function CollectionByBrandsSection() {
           {watch.name}
         </h3>
 
-        <button
-          type="button"
+        <ContactPriceButton
           onClick={(e) => handleQuickWhatsApp(e, watch)}
           aria-label={`Giá: Liên hệ về ${watch.name}`}
-          className="mt-auto inline-flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#00742f] px-3 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#005b2a] focus-visible:bg-[#c7e6d3] focus-visible:text-[#005b2a] focus-visible:[outline:none] forced-colors:focus-visible:[forced-color-adjust:none] forced-colors:focus-visible:!bg-[Highlight] forced-colors:focus-visible:!text-[HighlightText] sm:w-fit sm:text-sm"
-        >
-          <span aria-hidden="true"><WhatsAppIcon className="h-4 w-4" /></span>
-          <span>Giá: Liên hệ</span>
-        </button>
+          className="mt-auto w-full sm:w-fit"
+        />
       </div>
     );
   };

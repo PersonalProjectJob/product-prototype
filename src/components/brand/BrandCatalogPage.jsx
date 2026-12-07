@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useStore } from '../../context/StoreContext';
+import { matchesCatalogSearch } from '../../utils/catalogSearch';
 import ProductCard from '../ProductCard';
 import UnmatchedExperienceSection from '../UnmatchedExperienceSection';
 import CatalogSort from './CatalogSort';
@@ -95,6 +96,7 @@ export default function BrandCatalogPage({ onBackToHome }) {
   // Filter products
   const filteredWatches = useMemo(() => {
     const collectionQuery = route.collectionQuery?.toLowerCase();
+    const catalogQuery = searchQuery.trim().toLowerCase();
     return products.filter((w) => {
       // Brand filter
       if (selectedBrand !== 'All') {
@@ -113,20 +115,7 @@ export default function BrandCatalogPage({ onBackToHome }) {
         return false;
       }
 
-      // Search query
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matchName = (w.name || '').toLowerCase().includes(q);
-        const matchBrand = (w.brand || '').toLowerCase().includes(q);
-        const matchMovement = (w.movement || '').toLowerCase().includes(q);
-        const matchFactory = (w.factory || '').toLowerCase().includes(q);
-        const matchModel = (w.modelCode || w.spu || '').toLowerCase().includes(q);
-        if (!matchName && !matchBrand && !matchMovement && !matchFactory && !matchModel) {
-          return false;
-        }
-      }
-
-      return true;
+      return !catalogQuery || matchesCatalogSearch(w, catalogQuery);
     });
   }, [products, selectedBrand, selectedCollection, searchQuery, route.collection, route.collectionQuery]);
 

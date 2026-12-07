@@ -1,7 +1,9 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ChevronDown, ChevronRight, Menu, Search, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, Menu, X } from 'lucide-react';
 
-import { getFigmaWatchThumbnail, useStore } from '../context/StoreContext';
+import { useStore } from '../context/StoreContext';
+import { getMegaMenuStock } from '../data/megaMenuStock';
+import NavbarSearch from './NavbarSearch';
 import WhatsAppIcon from './common/WhatsAppIcon';
 
 const BRANDS = [
@@ -11,39 +13,39 @@ const BRANDS = [
 
 const FEATURED_COLLECTIONS = {
   Rolex: [
-    { title: 'Cosmograph Daytona', collection: 'Daytona' },
-    { collection: 'Day-Date' },
-    { title: 'Deepsea', collection: 'Sea-Dweller', query: 'Deepsea' },
-    { collection: 'GMT-Master II' },
-    { collection: 'Land-Dweller' },
-    { collection: 'Oyster Perpetual' },
-    { collection: 'Sky-Dweller' },
-    { collection: 'Sea-Dweller', imageMatch: /^(?!.*deepsea)/i },
-    { collection: 'Yacht-Master', imageMatch: /^(?!.*yacht.master ii)/i },
-    { title: 'Yacht-Master II', collection: 'Yacht-Master', query: 'Yacht-Master II' }
+    { title: 'Cosmograph Daytona', collection: 'Daytona', stockImage: 'cosmograph-daytona.png' },
+    { collection: 'Day-Date', stockImage: 'day-date.png' },
+    { title: 'Deepsea', collection: 'Sea-Dweller', query: 'Deepsea', stockImage: 'deepsea.png' },
+    { collection: 'GMT-Master II', stockImage: 'gmt-master-ii.png' },
+    { collection: 'Land-Dweller', stockImage: 'land-dweller.png' },
+    { collection: 'Oyster Perpetual', stockImage: 'oyster-perpetual.png' },
+    { collection: 'Sky-Dweller', stockImage: 'sky-dweller.png' },
+    { collection: 'Sea-Dweller', nameMatch: /^(?!.*deepsea)/i, stockImage: 'sea-dweller.png' },
+    { collection: 'Yacht-Master', nameMatch: /^(?!.*yacht.master ii)/i, stockImage: 'yacht-master.png' },
+    { title: 'Yacht-Master II', collection: 'Yacht-Master', query: 'Yacht-Master II', stockImage: 'yacht-master-ii.png' }
   ],
   Omega: [
-    { title: 'Aqua Terra 150M', collection: 'Seamaster', query: 'Aqua Terra', image: 'aqua-terra.png' },
-    { title: 'Diver 300M', collection: 'Seamaster', query: 'Diver 300M', image: 'diver-300m.png' },
-    { title: 'Planet Ocean', collection: 'Seamaster', query: 'Planet Ocean' },
-    { title: 'Heritage Models', collection: 'Seamaster', query: 'Seamaster 300 ' },
-    { title: 'Moonwatch', collection: 'Speedmaster', query: 'Moonwatch' },
-    { title: 'Heritage Models', collection: 'Speedmaster', query: 'Speedmaster ’57' },
-    { title: 'Dark Side of the Moon', collection: 'Speedmaster', query: 'Dark Side of the Moon' },
-    { title: 'Speedmaster 38', collection: 'Speedmaster', query: 'Speedmaster 38' },
-    { collection: 'Constellation' },
-    { title: 'Prestige', collection: 'De Ville', query: 'Prestige' }
+    { title: 'Aqua Terra 150M', collection: 'Seamaster', query: 'Aqua Terra', stockImage: 'aqua-terra.png' },
+    { title: 'Diver 300M', collection: 'Seamaster', query: 'Diver 300M', stockImage: 'diver-300m.png' },
+    { title: 'Planet Ocean', collection: 'Seamaster', query: 'Planet Ocean', stockImage: 'planet-ocean.png' },
+    { title: 'Heritage Models', collection: 'Seamaster', query: 'Seamaster 300 ', stockImage: 'seamaster-heritage.png' },
+    { title: 'Moonwatch', collection: 'Speedmaster', query: 'Moonwatch', stockImage: 'moonwatch.png' },
+    { title: 'Heritage Models', collection: 'Speedmaster', query: 'Speedmaster ’57', stockImage: 'speedmaster-heritage.png' },
+    { title: 'Dark Side of the Moon', collection: 'Speedmaster', query: 'Dark Side of the Moon', stockImage: 'dark-side-of-the-moon.png' },
+    { title: 'Speedmaster 38', collection: 'Speedmaster', query: 'Speedmaster 38', stockImage: 'speedmaster-38.png' },
+    { collection: 'Constellation', stockImage: 'constellation.png' },
+    { title: 'Prestige', collection: 'De Ville', query: 'Prestige', stockImage: 'prestige.png' }
   ]
 };
 
 const NAV_WIDTH = 'mx-auto max-w-[1320px] px-4 min-[1024px]:px-10';
 const FOCUS_FILL = 'focus-visible:[outline:none] forced-colors:focus-visible:[forced-color-adjust:none] forced-colors:focus-visible:!bg-[Highlight] forced-colors:focus-visible:!text-[HighlightText]';
-const LIGHT_FOCUS = `${FOCUS_FILL} focus-visible:bg-[#008A38]/20 focus-visible:text-[#005b2a]`;
+const LIGHT_FOCUS = `${FOCUS_FILL} focus-visible:bg-[var(--sf-focus)] focus-visible:text-[var(--sf-focus-text)]`;
 const MENU_FOCUS = `rounded-md transition-colors ${LIGHT_FOCUS}`;
-const SELECTED_BRAND = 'bg-[#008A38]/10 font-semibold text-[#00742f]';
+const SELECTED_BRAND = 'bg-[var(--sf-selection)] font-semibold text-[var(--sf-action)]';
 const BRAND_BUTTON = `flex min-h-11 w-full items-center justify-between gap-1 px-2.5 text-left text-sm hover:text-[#00742f] ${MENU_FOCUS}`;
-const DESKTOP_LINK = `inline-flex min-h-11 items-center whitespace-nowrap px-6 text-sm font-semibold hover:text-[#008A38] ${MENU_FOCUS}`;
-const COMPACT_LINK = `flex min-h-16 w-full items-center justify-between px-2.5 text-left text-sm font-bold hover:text-[#008A38] ${MENU_FOCUS}`;
+const DESKTOP_LINK = `inline-flex min-h-11 items-center whitespace-nowrap px-6 text-sm font-semibold hover:bg-[var(--sf-selection)] hover:text-[var(--sf-action)] ${MENU_FOCUS}`;
+const COMPACT_LINK = `flex min-h-16 w-full items-center justify-between px-2.5 text-left text-sm font-bold hover:bg-[var(--sf-selection)] hover:text-[var(--sf-action)] ${MENU_FOCUS}`;
 const PANEL_HEIGHT = 'max-h-[calc(100dvh-9rem)] overflow-y-auto overscroll-contain';
 const HOVER_DISMISS_DELAY = 160;
 const SCROLL_THRESHOLD = 8;
@@ -52,20 +54,25 @@ const CTA_MESSAGE = 'Xin chào Thanh Phuong Luxury Watch, tôi cần tư vấn �
 function getCollectionCards(products, brand) {
   const brandProducts = products.filter((watch) => watch.brand?.toLowerCase() === brand.toLowerCase());
   const featured = FEATURED_COLLECTIONS[brand];
-  const collections = featured ?? [...new Set(brandProducts.map((watch) => watch.collection))]
-    .filter(Boolean)
-    .slice(0, 10)
-    .map((collection) => ({ collection }));
+  if (!featured) {
+    const collections = [...new Set(brandProducts.map((watch) => watch.collection))]
+      .filter(Boolean)
+      .slice(0, 10)
+      .map((collection) => ({ collection, stockImage: getMegaMenuStock(brand, collection) }));
+    const brandImage = getMegaMenuStock(brand);
+    if (brandImage && !collections.some(({ stockImage }) => stockImage)) {
+      return [{ collection: 'All', title: `${brand} watches`, stockImage: brandImage }, ...collections];
+    }
+    return collections;
+  }
 
-  return collections.flatMap(({ title, collection, query, image, imageMatch }) => {
-    const product = brandProducts.find((watch) =>
+  return featured.filter(({ collection, query, nameMatch }) =>
+    brandProducts.some((watch) =>
       watch.collection === collection &&
       (!query || watch.name?.toLowerCase().includes(query.toLowerCase())) &&
-      (!imageMatch || imageMatch.test(watch.name))
-    );
-
-    return product ? [{ title: title || collection, collection, query, image, product }] : [];
-  });
+      (!nameMatch || nameMatch.test(watch.name))
+    )
+  ).map((card) => ({ ...card, stockImage: `/figma-assets/navbar/${card.stockImage}` }));
 }
 
 function BrandChoices({ activeBrand, preview = false, onSelect }) {
@@ -89,41 +96,12 @@ function BrandChoices({ activeBrand, preview = false, onSelect }) {
   );
 }
 
-function NavbarSearch({ query, onChange, onSubmit, onFocus, className }) {
-  return (
-    <form
-      role="search"
-      aria-label="Watch search"
-      onSubmit={onSubmit}
-      onFocus={onFocus}
-      className={`items-center rounded-full bg-neutral-100 p-0.5 ${className}`}
-    >
-      <button
-        type="submit"
-        aria-label="Search catalog"
-        className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-neutral-600 hover:bg-neutral-200 ${LIGHT_FOCUS}`}
-      >
-        <Search aria-hidden="true" className="h-4 w-4" />
-      </button>
-      <input
-        type="search"
-        aria-label="Search watches"
-        placeholder="Search watches..."
-        enterKeyHint="search"
-        autoComplete="off"
-        value={query}
-        onChange={(event) => onChange(event.target.value)}
-        className={`min-h-11 min-w-0 flex-1 rounded-full bg-transparent pr-3 text-sm text-neutral-950 placeholder:text-neutral-600 ${LIGHT_FOCUS}`}
-      />
-    </form>
-  );
-}
-
 export default function Navbar() {
   const {
     getWhatsAppContactUrl,
     navigateToBrands,
     navigateToHome,
+    navigateToProduct,
     products,
     route,
     searchQuery,
@@ -145,6 +123,7 @@ export default function Navbar() {
   const desktopOpen = openMenu === 'desktop' || openMenu === 'desktop-hover';
   const compactOpen = openMenu === 'compact';
   const collectionCards = desktopOpen ? getCollectionCards(products, previewBrand) : [];
+  const hasStockCards = collectionCards.some(({ stockImage }) => stockImage);
   const contactUrl = getWhatsAppContactUrl(CTA_MESSAGE);
 
   function closeMenus() {
@@ -259,13 +238,15 @@ export default function Navbar() {
     }, HOVER_DISMISS_DELAY);
   }
 
-  function submitSearch(event) {
-    event.preventDefault();
-    const query = searchQuery.trim();
-    if (!query) return;
+  function submitSearch(query) {
     closeMenus();
     setSearchQuery(query);
     navigateToBrands('All');
+  }
+
+  function selectSearchResult(product) {
+    closeMenus();
+    navigateToProduct(product);
   }
 
   function handleEscape(event) {
@@ -285,7 +266,7 @@ export default function Navbar() {
   return (
     <header
       ref={headerRef}
-      className={`sticky top-0 bg-white shadow-sm transition-[transform,opacity] duration-200 motion-reduce:transition-none ${openMenu ? 'z-[41]' : 'z-40 rounded-b-xl'} ${
+      className={`sticky top-0 bg-white shadow-sm focus-within:z-[42] transition-[transform,opacity] duration-200 motion-reduce:transition-none ${openMenu ? 'z-[41]' : 'z-40 rounded-b-xl'} ${
         isHidden && !openMenu
           ? 'pointer-events-none -translate-y-full opacity-0 has-[:is(:focus-visible,input:focus)]:pointer-events-auto has-[:is(:focus-visible,input:focus)]:translate-y-0 has-[:is(:focus-visible,input:focus)]:opacity-100'
           : ''
@@ -318,7 +299,9 @@ export default function Navbar() {
               aria-expanded={desktopOpen}
               aria-controls="navbar-brand-panel"
               onPointerEnter={(event) => {
-                if (event.pointerType === 'mouse' && !desktopOpen) openDesktopBrands('desktop-hover');
+                if (event.pointerType === 'mouse' && !desktopOpen && !headerRef.current?.querySelector('[role="combobox"][aria-expanded="true"]')) {
+                  openDesktopBrands('desktop-hover');
+                }
               }}
               onClick={() => openMenu === 'desktop' ? closeMenus() : openDesktopBrands('desktop')}
             >
@@ -328,7 +311,7 @@ export default function Navbar() {
             <div
               id="navbar-brand-panel"
               hidden={!desktopOpen}
-              className={`absolute inset-x-0 top-full rounded-b-xl bg-[#ededed] shadow-md ${PANEL_HEIGHT}`}
+              className={`absolute inset-x-0 top-full rounded-b-xl bg-[#e7e6e4] bg-[radial-gradient(ellipse_at_9%_0%,#fcf5e9_0%,transparent_52%),radial-gradient(ellipse_at_25%_94%,#fff_0%,transparent_51%),radial-gradient(ellipse_at_100%_88%,#fcf6eb_0%,transparent_58%)] shadow-md ${PANEL_HEIGHT}`}
             >
               {desktopOpen && (
                 <div className={`grid grid-cols-[minmax(14rem,27%)_minmax(0,1fr)] items-start gap-8 pb-10 pt-6 min-[1320px]:grid-cols-[25%_minmax(0,1fr)] min-[1320px]:gap-6 ${NAV_WIDTH}`}>
@@ -343,23 +326,32 @@ export default function Navbar() {
                     <button type="button" onClick={() => selectBrand(previewBrand)} className={`mb-2 inline-flex min-h-10 items-center gap-3 px-2.5 text-left text-sm hover:text-[#008A38] ${MENU_FOCUS}`}>
                       All {previewBrand} Collections <ChevronRight aria-hidden="true" className="h-4 w-4" />
                     </button>
-                    <ul className="grid grid-cols-4 gap-x-3 gap-y-6 min-[1152px]:grid-cols-5 min-[1320px]:grid-cols-6">
-                      {collectionCards.map(({ title, collection, query, image, product }) => (
+                    <ul className={`grid gap-x-3 ${hasStockCards
+                      ? 'grid-cols-4 gap-y-6 min-[1152px]:grid-cols-5 min-[1320px]:grid-cols-6'
+                      : 'grid-cols-2 gap-y-2 min-[1152px]:grid-cols-3'
+                    }`}>
+                      {collectionCards.map(({ collection, title = collection, query, stockImage }) => (
                         <li key={query || collection}>
                           <button
                             type="button"
                             onClick={() => selectBrand(previewBrand, collection, query)}
-                            className={`flex w-full flex-col gap-2 text-left hover:text-[#008A38] ${MENU_FOCUS}`}
+                            className={`flex w-full flex-col gap-2 text-left hover:text-[#008A38] ${MENU_FOCUS} ${stockImage ? '' : 'min-h-11 justify-center px-2.5'}`}
                           >
-                            <img
-                              src={image ? `/figma-assets/navbar/${image}` : product.primaryImage || getFigmaWatchThumbnail(product)}
-                              alt=""
-                              className={`aspect-[9/10] w-full rounded bg-neutral-200 ${image ? 'object-contain p-2' : 'object-cover'}`}
-                              onError={(event) => {
-                                const fallback = getFigmaWatchThumbnail(product);
-                                if (event.currentTarget.getAttribute('src') !== fallback) event.currentTarget.src = fallback;
-                              }}
-                            />
+                            {stockImage && (
+                              <div className="isolate w-full overflow-hidden rounded bg-neutral-200">
+                                <img
+                                  src={stockImage}
+                                  alt=""
+                                  decoding="async"
+                                  className={`w-full ${previewBrand === 'Rolex'
+                                    ? 'aspect-[7/8] object-cover'
+                                    : previewBrand === 'Omega'
+                                      ? 'aspect-[9/10] object-contain p-[10%]'
+                                      : 'aspect-[7/8] object-contain p-[6%] mix-blend-multiply'
+                                  }`}
+                                />
+                              </div>
+                            )}
                             <span className="text-sm leading-snug">
                               {previewBrand === 'Omega' && title !== collection && <span className="block text-xs">{collection}</span>}
                               {title}
@@ -381,10 +373,13 @@ export default function Navbar() {
         <div className="flex shrink-0 items-center gap-2">
           <NavbarSearch
             query={searchQuery}
+            products={products}
             onChange={setSearchQuery}
             onSubmit={submitSearch}
-            onFocus={closeMenus}
-            className="hidden w-40 min-[1024px]:flex min-[1200px]:w-48"
+            onSelect={selectSearchResult}
+            onSearch={closeMenus}
+            className="hidden w-40 min-[1024px]:block min-[1200px]:w-48"
+            dropdownClassName="min-[1024px]:w-80"
           />
           <a
             href={contactUrl}
@@ -411,9 +406,11 @@ export default function Navbar() {
       <div className="px-4 pb-2 min-[1024px]:hidden">
         <NavbarSearch
           query={searchQuery}
+          products={products}
           onChange={setSearchQuery}
           onSubmit={submitSearch}
-          className="flex w-full"
+          onSelect={selectSearchResult}
+          onSearch={closeMenus}
         />
       </div>
 

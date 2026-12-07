@@ -494,6 +494,8 @@ export function StoreProvider({ children }) {
   };
 
   const navigateToHome = () => {
+    setSearchQuery('');
+    setSelectedBrand('All');
     setRoute({ page: 'home', slug: null });
     setDetailProduct(null);
     try {

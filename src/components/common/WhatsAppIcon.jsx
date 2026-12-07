@@ -3,6 +3,8 @@ import React from 'react';
 export default function WhatsAppIcon({ className = 'w-5 h-5', color = 'currentColor' }) {
   return (
     <svg
+      aria-hidden="true"
+      focusable="false"
       viewBox="0 0 24 24"
       fill={color}
       className={className}

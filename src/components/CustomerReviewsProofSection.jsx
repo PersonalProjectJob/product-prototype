@@ -1,6 +1,7 @@
 import React from 'react';
 import { useStore } from '../context/StoreContext';
-import { Star, ShieldCheck, MessageCircle } from 'lucide-react';
+import { Star, ShieldCheck } from 'lucide-react';
+import { WhatsAppAction } from './common/StorefrontAction';
 
 export default function CustomerReviewsProofSection() {
   const { getWhatsAppContactUrl } = useStore();
@@ -51,15 +52,9 @@ export default function CustomerReviewsProofSection() {
             </p>
           </div>
 
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 bg-[#008A38] hover:bg-[#00742f] text-white text-xs sm:text-sm font-semibold px-6 py-3 rounded-full shadow-sm transition-all duration-200 hover:shadow-md flex-shrink-0"
-          >
-            <MessageCircle className="w-4 h-4 fill-white" />
-            <span>Chat on WhatsApp</span>
-          </a>
+          <WhatsAppAction href={whatsappUrl} className="shrink-0 px-6">
+            Chat on WhatsApp
+          </WhatsAppAction>
         </div>
 
       </div>

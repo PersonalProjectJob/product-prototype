@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { useStore } from '../context/StoreContext';
 import { X, Trash2, ShoppingBag, ArrowRight, ShieldCheck, Tag, Check, Truck } from 'lucide-react';
-import WhatsAppIcon from './common/WhatsAppIcon';
+import StorefrontAction, { WhatsAppAction } from './common/StorefrontAction';
+import StorefrontDialog from './common/StorefrontDialog';
 
 export default function CartDrawer() {
   const {
     isCartOpen,
+    isCheckoutOpen,
     setIsCartOpen,
     cart,
     removeFromCart,
@@ -27,7 +29,9 @@ export default function CartDrawer() {
   const [inputCoupon, setInputCoupon] = useState('');
   const [orderNotes, setOrderNotes] = useState('');
 
-  if (!isCartOpen) return null;
+  if (!isCartOpen || isCheckoutOpen) return null;
+
+  const closeCart = () => setIsCartOpen(false);
 
   const discountAmountUSD = appliedCoupon
     ? (cartSubtotalUSD * appliedCoupon.discountPercent) / 100
@@ -53,23 +57,23 @@ export default function CartDrawer() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-obsidian-950/70 backdrop-blur-sm flex justify-end">
-      <div 
-        className="w-full max-w-md bg-white h-full shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-300"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <StorefrontDialog labelledBy="shopping-bag-title" onDismiss={closeCart} className="justify-end backdrop:bg-obsidian-950/70">
+      <div className="flex h-full w-[calc(100%-1rem)] max-w-md flex-col justify-between overflow-hidden bg-[var(--sf-dialog-surface)] shadow-2xl sm:w-full">
         
         {/* Header */}
         <div className="p-5 border-b border-obsidian-800/10 flex items-center justify-between bg-obsidian-950 text-white">
           <div className="flex items-center gap-2">
             <ShoppingBag className="w-5 h-5 text-gold-400" />
-            <h2 className="text-sm font-bold uppercase tracking-wider">
+            <h2 id="shopping-bag-title" className="text-sm font-bold uppercase tracking-wider">
               Your Shopping Bag ({cartCount})
             </h2>
           </div>
           <button
-            onClick={() => setIsCartOpen(false)}
-            className="p-1 hover:bg-white/10 text-white/80 hover:text-white transition-colors"
+            type="button"
+            data-dialog-close=""
+            aria-label="Close shopping bag"
+            onClick={closeCart}
+            className="min-h-11 min-w-11 grid place-items-center hover:bg-white/10 text-white/80 hover:text-white transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -102,7 +106,7 @@ export default function CartDrawer() {
         </div>
 
         {/* Cart Items List */}
-        <div className="flex-1 overflow-y-auto p-5 divide-y divide-obsidian-800/10">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 divide-y divide-obsidian-800/10">
           {cart.length > 0 ? (
             cart.map(({ product, quantity, variantName, priceUSD }) => {
               const itemUnitRate = Number(priceUSD || product.priceUSD || product.variant1Price || 700);
@@ -268,23 +272,15 @@ export default function CartDrawer() {
 
             {/* Checkout CTAs: WhatsApp VIP Order & Standard One-Page Checkout */}
             <div className="space-y-2">
-              <button
-                type="button"
-                onClick={handleOrderViaWhatsApp}
-                className="w-full px-4 py-3.5 bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-[11px] sm:text-xs uppercase tracking-wide sm:tracking-wider flex items-center justify-center gap-2 shadow-md transition-all whitespace-nowrap"
-              >
-                <WhatsAppIcon className="w-4 h-4 flex-shrink-0" />
+              <WhatsAppAction onClick={handleOrderViaWhatsApp} className="w-full rounded-[var(--sf-radius-sm)]">
                 <span className="sm:hidden">Order Bag via WhatsApp</span>
                 <span className="hidden sm:inline">Order Entire Bag via WhatsApp with Sale</span>
-              </button>
+              </WhatsAppAction>
 
-              <button
-                onClick={handleCheckoutClick}
-                className="w-full px-4 py-3.5 bg-obsidian-950 hover:bg-obsidian-800 text-white font-bold text-[11px] sm:text-xs uppercase tracking-wide sm:tracking-wider flex items-center justify-center gap-2 shadow-lg transition-all group whitespace-nowrap"
-              >
+              <StorefrontAction appearance="ink" onClick={handleCheckoutClick} className="w-full rounded-[var(--sf-radius-sm)]">
                 <span>Proceed To One-Page Checkout</span>
-                <ArrowRight className="w-4 h-4 text-gold-400 group-hover:translate-x-1 transition-transform flex-shrink-0" />
-              </button>
+                <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-gold-400" />
+              </StorefrontAction>
             </div>
 
             <div className="flex items-center justify-center gap-2 text-[11px] text-obsidian-800/50">
@@ -296,6 +292,6 @@ export default function CartDrawer() {
         )}
 
       </div>
-    </div>
+    </StorefrontDialog>
   );
 }

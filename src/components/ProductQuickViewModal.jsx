@@ -1,13 +1,19 @@
 import React, { useState } from 'react';
 import { useStore } from '../context/StoreContext';
 import { getWatchShowcase } from '../utils/watchShowcase';
-import { X, Check, ShoppingBag, ShieldCheck, Star, Truck, Award, Sparkles, CheckCircle2, ExternalLink } from 'lucide-react';
-import WhatsAppIcon from './common/WhatsAppIcon';
+import { X, ShoppingBag, ShieldCheck, Truck, Award, Sparkles, CheckCircle2, ExternalLink } from 'lucide-react';
+import { ContactPriceButton, WhatsAppAction } from './common/StorefrontAction';
+import StorefrontDialog from './common/StorefrontDialog';
 
 export default function ProductQuickViewModal() {
+  const { quickViewProduct } = useStore();
+  return quickViewProduct ? <ProductQuickView key={quickViewProduct.id} watch={quickViewProduct} /> : null;
+}
+
+function ProductQuickView({ watch }) {
   const {
-    quickViewProduct,
     setQuickViewProduct,
+    setIsCartOpen,
     formatPrice,
     addToCart,
     setIsCheckoutOpen,
@@ -18,12 +24,9 @@ export default function ProductQuickViewModal() {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [variantIndex, setVariantIndex] = useState(0); // 0 = Variant 1, 1 = Variant 2
   const [quantity, setQuantity] = useState(1);
-  const [addedSuccess, setAddedSuccess] = useState(false);
   const [activeTab, setActiveTab] = useState('description'); // 'description' | 'specs'
 
-  if (!quickViewProduct) return null;
-
-  const watch = quickViewProduct;
+  const closeQuickView = () => setQuickViewProduct(null);
   const showcase = getWatchShowcase(watch);
 
   const variants = [
@@ -54,11 +57,7 @@ export default function ProductQuickViewModal() {
       name: currentVariant.name,
       price: currentVariant.price
     });
-    setAddedSuccess(true);
-    setTimeout(() => {
-      setAddedSuccess(false);
-      setQuickViewProduct(null);
-    }, 900);
+    closeQuickView();
   };
 
   const handleBuyNow = () => {
@@ -67,7 +66,8 @@ export default function ProductQuickViewModal() {
       name: currentVariant.name,
       price: currentVariant.price
     });
-    setQuickViewProduct(null);
+    closeQuickView();
+    setIsCartOpen(false);
     setIsCheckoutOpen(true);
   };
 
@@ -82,37 +82,39 @@ export default function ProductQuickViewModal() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-obsidian-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-      <div 
-        className="relative bg-white w-full max-w-4xl shadow-2xl border border-obsidian-800/20 overflow-hidden transform transition-all animate-in fade-in zoom-in-95 duration-200"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Open Dedicated Page Button */}
-        {navigateToProduct && (
+    <StorefrontDialog
+      labelledBy="quick-view-title"
+      onDismiss={closeQuickView}
+      className="items-center justify-center p-3 backdrop:bg-obsidian-950/80 sm:p-4"
+    >
+      <div className="flex max-h-full w-full max-w-4xl flex-col overflow-hidden rounded-[var(--sf-dialog-radius)] bg-[var(--sf-dialog-surface)] shadow-2xl">
+        <div className="flex shrink-0 items-center justify-end gap-2 border-b border-neutral-200 px-3 py-1 sm:px-4">
+          {navigateToProduct && (
+            <button
+              type="button"
+              onClick={() => {
+                closeQuickView();
+                navigateToProduct(watch);
+              }}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-xs font-semibold text-obsidian-800 hover:bg-neutral-100"
+            >
+              <ExternalLink aria-hidden="true" className="h-4 w-4 text-[#008A38]" />
+              View Full Page
+            </button>
+          )}
           <button
-            onClick={() => {
-              setQuickViewProduct(null);
-              navigateToProduct(watch);
-            }}
-            className="absolute top-4 right-16 z-20 bg-white/95 hover:bg-neutral-900 hover:text-white px-3 py-1.5 text-obsidian-800 transition-colors border border-obsidian-800/10 shadow-sm flex items-center gap-1.5 text-xs font-semibold rounded-xs"
-            title="Open Dedicated Product Page (/index-all-brands/:slug)"
+            type="button"
+            data-dialog-close=""
+            onClick={closeQuickView}
+            aria-label="Close modal"
+            className="grid h-11 w-11 place-items-center rounded-full text-obsidian-800 hover:bg-neutral-100"
           >
-            <ExternalLink className="w-3.5 h-3.5 text-[#008A38]" />
-            <span className="hidden sm:inline">View Full Page</span>
+            <X aria-hidden="true" className="h-5 w-5" />
           </button>
-        )}
+        </div>
 
-        {/* Close Button */}
-        <button
-          onClick={() => setQuickViewProduct(null)}
-          className="absolute top-4 right-4 z-20 bg-white/90 hover:bg-obsidian-950 hover:text-white p-2 text-obsidian-800 transition-colors border border-obsidian-800/10 shadow-sm"
-          aria-label="Close modal"
-        >
-          <X className="w-5 h-5" />
-        </button>
+        <div className="grid min-h-0 grid-cols-1 overflow-y-auto overscroll-contain md:grid-cols-2">
 
-        <div className="grid grid-cols-1 md:grid-cols-2">
-          
           {/* Left Column: Image Gallery */}
           <div className="p-6 bg-obsidian-800/5 flex flex-col justify-between border-b md:border-b-0 md:border-r border-obsidian-800/10">
             <div>
@@ -171,7 +173,7 @@ export default function ProductQuickViewModal() {
           </div>
 
           {/* Right Column: Watch Specs & Buying Actions */}
-          <div className="p-6 md:p-8 flex flex-col justify-between max-h-[85vh] overflow-y-auto">
+          <div className="p-6 md:p-8 min-w-0 flex flex-col justify-between">
             <div>
               <div className="flex items-center gap-2 mb-1.5">
                 <span className="text-xs uppercase font-bold text-gold-600 tracking-wider">
@@ -181,7 +183,7 @@ export default function ProductQuickViewModal() {
                 <span className="text-xs font-mono text-obsidian-800/60">{watch.modelCode || watch.spu}</span>
               </div>
 
-              <h2 className="text-lg sm:text-xl font-bold uppercase tracking-tight text-obsidian-950 mb-2">
+              <h2 id="quick-view-title" className="text-lg sm:text-xl font-bold uppercase tracking-tight text-obsidian-950 mb-2">
                 {watch.name}
               </h2>
 
@@ -203,15 +205,7 @@ export default function ProductQuickViewModal() {
 
               {/* Price Row -> Contact for Price (Giá: Liên hệ) 1-Click WhatsApp Push */}
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-4 border-b border-obsidian-800/10">
-                <button
-                  type="button"
-                  onClick={handleOrderViaWhatsApp}
-                  className="inline-flex items-center gap-2 text-2xl sm:text-3xl font-extrabold font-mono text-[#008A38] hover:text-[#00742f] transition-colors cursor-pointer"
-                  title="Bấm để đẩy toàn bộ thông tin đồng hồ này qua WhatsApp"
-                >
-                  <WhatsAppIcon className="w-6 h-6 text-[#25D366] flex-shrink-0" />
-                  <span>Giá: Liên hệ</span>
-                </button>
+                <ContactPriceButton onClick={handleOrderViaWhatsApp} />
                 <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold px-2.5 py-1">
                   Bấm để gửi thông tin &amp; nhận báo giá qua WhatsApp
                 </span>
@@ -501,16 +495,9 @@ export default function ProductQuickViewModal() {
               
               {/* Primary 1-Click WhatsApp Order CTA (CJM: Chốt & Gửi thông tin trực tiếp cho Sale) */}
               {!isOutOfStock && (
-                <div className="space-y-2">
-                  <button
-                    type="button"
-                    onClick={handleOrderViaWhatsApp}
-                    className="w-full py-3.5 bg-[#25D366] hover:bg-[#20ba59] text-white text-xs font-extrabold uppercase tracking-widest shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <WhatsAppIcon className="w-4 h-4" />
-                    <span>Liên Hệ Báo Giá &amp; Đặt Hàng Qua WhatsApp &middot; 4K QC</span>
-                  </button>
-                </div>
+                <WhatsAppAction onClick={handleOrderViaWhatsApp} className="w-full text-left">
+                  Liên hệ báo giá &amp; đặt hàng qua WhatsApp &middot; 4K QC
+                </WhatsAppAction>
               )}
 
               {/* Secondary Cart & Buy Now Actions */}
@@ -539,18 +526,11 @@ export default function ProductQuickViewModal() {
                   className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${
                     isOutOfStock
                       ? 'bg-neutral-200 text-neutral-400 cursor-not-allowed'
-                      : addedSuccess
-                      ? 'bg-emerald-700 text-white'
                       : 'bg-obsidian-950 hover:bg-obsidian-800 text-white'
                   }`}
                 >
                   {isOutOfStock ? (
                     <span>Currently Out of Stock</span>
-                  ) : addedSuccess ? (
-                    <>
-                      <Check className="w-4 h-4" />
-                      <span>Item Added To Cart</span>
-                    </>
                   ) : (
                     <>
                       <ShoppingBag className="w-4 h-4 text-gold-400" />
@@ -581,10 +561,8 @@ export default function ProductQuickViewModal() {
             </div>
 
           </div>
-
         </div>
       </div>
-    </div>
+    </StorefrontDialog>
   );
 }
-
