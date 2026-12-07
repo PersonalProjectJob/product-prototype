@@ -22,6 +22,7 @@ import {
   ArrowLeft
 } from 'lucide-react';
 import WhatsAppIcon from '../common/WhatsAppIcon';
+import { ContactPriceButton } from '../common/StorefrontAction';
 import ProductCard from '../ProductCard';
 
 export default function ProductDetailPage({ product, onBackToHome }) {
@@ -374,15 +375,7 @@ export default function ProductDetailPage({ product, onBackToHome }) {
             {/* Price & Direct 1-Click WhatsApp Inquiry Box */}
             <div className="bg-gray-50 p-4 rounded-xl border border-gray-100 flex flex-col gap-2">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <button
-                  type="button"
-                  onClick={handleDispatchProductWhatsApp}
-                  className="inline-flex items-center gap-2 text-2xl sm:text-3xl font-extrabold font-mono text-[#008A38] hover:text-[#00742f] transition-colors cursor-pointer"
-                  title="Bấm để đẩy toàn bộ thông tin chiếc đồng hồ này qua WhatsApp và nhận báo giá"
-                >
-                  <WhatsAppIcon className="w-6 h-6 text-[#25D366] flex-shrink-0" />
-                  <span>Giá: Liên hệ</span>
-                </button>
+                <ContactPriceButton onClick={handleDispatchProductWhatsApp} />
                 <span className="text-xs font-bold bg-[#008A38]/10 text-[#008A38] px-2.5 py-1 rounded">
                   Bấm để nhận báo giá VIP qua WhatsApp
                 </span>

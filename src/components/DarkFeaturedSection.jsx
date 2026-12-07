@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useStore, getFigmaWatchThumbnail } from '../context/StoreContext';
 import { ChevronRight, Eye, ShoppingBag, Check } from 'lucide-react';
 import WhatsAppIcon from './common/WhatsAppIcon';
+import { ContactPriceButton } from './common/StorefrontAction';
 
 export default function DarkFeaturedSection() {
   const { watches, addToCart, setQuickViewProduct, formatPrice, sendQuickProductToWhatsApp, navigateToProduct } = useStore();
@@ -190,16 +191,12 @@ export default function DarkFeaturedSection() {
                 </h3>
 
                 {/* Contact for Price (1-Click WhatsApp Push) */}
-                <div className="text-[15px] leading-6 font-bold text-emerald-400 mt-auto flex items-center justify-between">
-                  <button
-                    type="button"
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
+                  <ContactPriceButton
                     onClick={(e) => handleQuickWhatsApp(e, watch)}
-                    className="inline-flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 transition-colors"
-                    title="Bấm để đẩy toàn bộ thông tin đồng hồ qua WhatsApp và nhận báo giá"
-                  >
-                    <WhatsAppIcon className="w-4 h-4 text-[#25D366] flex-shrink-0" />
-                    <span>Giá: Liên hệ</span>
-                  </button>
+                    aria-label={`Giá: Liên hệ về ${watch.name}`}
+                    className="w-full sm:w-fit"
+                  />
                   <span className="text-[10px] text-neutral-400 font-medium">
                     1:1 CLONE
                   </span>

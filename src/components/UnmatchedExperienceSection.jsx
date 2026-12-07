@@ -1,4 +1,5 @@
 import React from 'react';
+import StorefrontAction from './common/StorefrontAction';
 import { Watch, ArrowRight } from 'lucide-react';
 
 export default function UnmatchedExperienceSection() {
@@ -77,12 +78,9 @@ export default function UnmatchedExperienceSection() {
           </div>
 
           <div className="flex-shrink-0">
-            <button
-              onClick={handleExploreClick}
-              className="bg-[#D4A843] hover:bg-[#c29633] text-black font-bold text-xs sm:text-sm uppercase tracking-wider px-8 py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105"
-            >
+            <StorefrontAction appearance="gold" onClick={handleExploreClick} className="px-6 tracking-wide sm:px-8">
               EXPLORE COLLECTION
-            </button>
+            </StorefrontAction>
           </div>
         </div>
 

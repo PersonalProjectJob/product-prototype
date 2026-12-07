@@ -1,0 +1,65 @@
+:root {
+  /* Palette */
+  --sf-white: #fff;
+  --sf-neutral-50: #f5f5f5;
+  --sf-neutral-100: #f2f2f2;
+  --sf-neutral-200: #e5e5e5;
+  --sf-neutral-600: #525252;
+  --sf-ink-900: #0b0c0e;
+  --sf-ink-800: #1d1f21;
+  --sf-green-50: #e3f3e9;
+  --sf-green-100: #c7e6d3;
+  --sf-green-600: #00872e;
+  --sf-green-700: #00742f;
+  --sf-green-800: #005b2a;
+  --sf-gold-400: #ecc058;
+  --sf-gold-500: #dca628;
+
+  /* Typography, spacing and shape */
+  --sf-text-label: .875rem;
+  --sf-text-body: 1rem;
+  --sf-text-title: 1.5rem;
+  --sf-leading-label: 1.25rem;
+  --sf-weight-label: 600;
+  --sf-space-2: .5rem;
+  --sf-space-3: .75rem;
+  --sf-space-4: 1rem;
+  --sf-space-5: 1.25rem;
+  --sf-space-6: 1.5rem;
+  --sf-space-8: 2rem;
+  --sf-radius-sm: .375rem;
+  --sf-radius-md: .75rem;
+  --sf-radius-lg: 1rem;
+  --sf-radius-full: 9999px;
+  --sf-duration-fast: 150ms;
+
+  /* Roles */
+  --sf-font: var(--font-body);
+  --sf-surface: var(--sf-white);
+  --sf-text: var(--sf-ink-800);
+  --sf-text-muted: var(--sf-neutral-600);
+  --sf-line: var(--sf-neutral-200);
+  --sf-action: var(--sf-green-700);
+  --sf-action-hover: var(--sf-green-800);
+  --sf-on-action: var(--sf-white);
+  --sf-selection: var(--sf-green-50);
+  --sf-focus: var(--sf-green-100);
+  --sf-focus-text: var(--sf-green-800);
+
+  /* Shared controls */
+  --sf-control-min: 2.75rem;
+  --sf-action-gap: var(--sf-space-2);
+  --sf-action-padding-x: var(--sf-space-4);
+  --sf-action-padding-y: var(--sf-space-2);
+  --sf-search-surface: var(--sf-neutral-50);
+  --sf-search-focus: var(--sf-neutral-200);
+  --sf-dialog-surface: var(--sf-surface);
+  --sf-dialog-padding: var(--sf-space-5);
+  --sf-dialog-radius: var(--sf-radius-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sf-duration-fast: 0ms;
+  }
+}

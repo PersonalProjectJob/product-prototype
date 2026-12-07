@@ -2,6 +2,102 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer components {
+  .storefront-action {
+    --action-bg: var(--sf-action);
+    --action-text: var(--sf-on-action);
+    --action-hover: var(--sf-action-hover);
+    --action-focus: var(--sf-focus);
+    --action-focus-text: var(--sf-focus-text);
+    --action-radius: var(--sf-radius-full);
+
+    display: inline-flex;
+    max-width: 100%;
+    min-height: var(--sf-control-min);
+    align-items: center;
+    justify-content: center;
+    gap: var(--sf-action-gap);
+    padding: var(--sf-action-padding-y) var(--sf-action-padding-x);
+    border-radius: var(--action-radius);
+    background-color: var(--action-bg);
+    color: var(--action-text);
+    font-family: var(--sf-font);
+    font-size: .8125rem;
+    font-weight: var(--sf-weight-label);
+    line-height: var(--sf-leading-label);
+    text-align: center;
+    transition: background-color var(--sf-duration-fast), color var(--sf-duration-fast);
+  }
+
+  .storefront-action[data-appearance="bannerLight"] {
+    --action-bg: var(--sf-neutral-100);
+    --action-text: var(--sf-action);
+    --action-hover: var(--sf-surface);
+    --action-radius: var(--sf-radius-lg);
+  }
+
+  .storefront-action[data-appearance="bannerGreen"] {
+    --action-bg: var(--sf-green-600);
+    --action-radius: var(--sf-radius-lg);
+  }
+
+  .storefront-action[data-appearance="gold"] {
+    --action-bg: var(--sf-gold-500);
+    --action-text: var(--sf-ink-900);
+    --action-hover: var(--sf-gold-400);
+    --action-focus: var(--sf-gold-400);
+    --action-focus-text: var(--sf-ink-900);
+    --action-radius: var(--sf-radius-md);
+  }
+
+  .storefront-action[data-appearance="ink"] {
+    --action-bg: var(--sf-ink-900);
+    --action-hover: var(--sf-ink-800);
+  }
+
+  .storefront-action:hover:not(:disabled, :focus-visible) {
+    background-color: var(--action-hover);
+  }
+
+  .storefront-action:focus-visible {
+    background-color: var(--action-focus);
+    color: var(--action-focus-text);
+    outline: none;
+  }
+
+  .storefront-action[data-appearance="gold"]:focus-visible {
+    box-shadow: 0 0 0 3px var(--sf-white);
+  }
+
+  .storefront-action:active:not(:disabled) {
+    filter: brightness(.93);
+  }
+
+  .storefront-action:disabled {
+    cursor: not-allowed;
+    opacity: .55;
+  }
+
+  @media (min-width: 640px) {
+    .storefront-action {
+      font-size: var(--sf-text-label);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .storefront-action[data-appearance^="banner"] {
+      width: 18.3125rem;
+      min-height: 3.5rem;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .storefront-action:focus-visible {
+      outline: 2px solid Highlight;
+    }
+  }
+}
+
 :root {
   --color-paper: #FFFFFF;
   --color-paper-subtle: #F8F9FA;
@@ -27,6 +123,10 @@ html, body {
   color: var(--color-ink);
   background-color: var(--color-paper);
   overflow-x: clip;
+}
+
+html:has(.storefront-dialog[open]) {
+  overflow: hidden;
 }
 
 /* Custom smooth luxury scrollbar */
