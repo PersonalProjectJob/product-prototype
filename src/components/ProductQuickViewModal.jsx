@@ -1,9 +1,14 @@
 import React, { useState } from 'react';
 import { useStore } from '../context/StoreContext';
+import { getProductVariants } from '../utils/productVariants';
 import { getWatchShowcase } from '../utils/watchShowcase';
-import { X, ShoppingBag, ShieldCheck, Truck, Award, Sparkles, CheckCircle2, ExternalLink } from 'lucide-react';
+import { X, ShoppingBag, ShieldCheck, Truck, Award, Sparkles, ExternalLink } from 'lucide-react';
 import { ContactPriceButton, WhatsAppAction } from './common/StorefrontAction';
 import StorefrontDialog from './common/StorefrontDialog';
+import { ProductDataSheet } from './product/ProductSpecifications';
+import ProductGallery from './product/ProductGallery';
+import QuantityStepper from './product/QuantityStepper';
+import VariantSelector from './product/VariantSelector';
 
 export default function ProductQuickViewModal() {
   const { quickViewProduct } = useStore();
@@ -14,42 +19,23 @@ function ProductQuickView({ watch }) {
   const {
     setQuickViewProduct,
     setIsCartOpen,
-    formatPrice,
     addToCart,
     setIsCheckoutOpen,
     sendQuickProductToWhatsApp,
     navigateToProduct
   } = useStore();
 
-  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [variantIndex, setVariantIndex] = useState(0); // 0 = Variant 1, 1 = Variant 2
   const [quantity, setQuantity] = useState(1);
-  const [activeTab, setActiveTab] = useState('description'); // 'description' | 'specs'
+  const [activeTab, setActiveTab] = useState('specs');
 
   const closeQuickView = () => setQuickViewProduct(null);
   const showcase = getWatchShowcase(watch);
 
-  const variants = [
-    {
-      name: watch.variant1Name || 'Swiss Movement',
-      price: Number(watch.variant1Price || watch.priceUSD || 700),
-      tag: 'Standard Calibre',
-      desc: 'High-beat Asian 2836/2824 clone movement with sapphire glass & 316L/904L steel.'
-    },
-    {
-      name: watch.variant2Name || 'VS / Clean 1:1 Super Clone',
-      price: Number(watch.variant2Price || 1199),
-      tag: 'Best Replica Edition',
-      desc: 'True 1:1 Dandong custom clone movement (3135/3235/4130), clone balance wheel, genuine Cerachrom ceramic.'
-    }
-  ];
+  const variants = getProductVariants(watch);
 
   const currentVariant = variants[variantIndex] || variants[0];
   const isOutOfStock = watch.stock === 'OUT_OF_STOCK';
-
-  const images = Array.isArray(watch.images) && watch.images.length > 0
-    ? watch.images
-    : [watch.primaryImage || 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=800&q=80'];
 
   const handleAddToCart = () => {
     if (isOutOfStock) return;
@@ -116,55 +102,8 @@ function ProductQuickView({ watch }) {
         <div className="grid min-h-0 grid-cols-1 overflow-y-auto overscroll-contain md:grid-cols-2">
 
           {/* Left Column: Image Gallery */}
-          <div className="p-6 bg-obsidian-800/5 flex flex-col justify-between border-b md:border-b-0 md:border-r border-obsidian-800/10">
-            <div>
-              <div className="relative aspect-square overflow-hidden bg-white border border-obsidian-800/10 p-4 mb-4 flex items-center justify-center">
-                <img
-                  src={images[activeImageIndex] || images[0]}
-                  alt={watch.name}
-                  className="w-full h-full object-cover object-center"
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=800&q=80';
-                  }}
-                />
-                <span className="absolute top-3 left-3 bg-obsidian-950 text-gold-400 text-[10px] font-bold px-2 py-0.5 tracking-wider uppercase">
-                  {watch.factory || 'VS / CLEAN FACTORY'}
-                </span>
-                {isOutOfStock && (
-                  <span className="absolute bottom-3 left-3 bg-neutral-900 text-neutral-300 text-[10px] font-bold px-2 py-0.5 tracking-wider uppercase">
-                    Sold Out
-                  </span>
-                )}
-              </div>
-
-              {/* Thumbnails */}
-              {images.length > 1 && (
-                <div className="flex gap-2 overflow-x-auto pb-2">
-                  {images.map((img, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => setActiveImageIndex(idx)}
-                      className={`w-14 h-14 flex-shrink-0 border p-1 bg-white transition-all ${
-                        activeImageIndex === idx
-                          ? 'border-gold-500 ring-2 ring-gold-500/20'
-                          : 'border-obsidian-800/10 opacity-70 hover:opacity-100'
-                      }`}
-                    >
-                      <img
-                        src={img}
-                        alt={`Thumbnail ${idx + 1}`}
-                        className="w-full h-full object-cover"
-                        onError={(e) => {
-                          e.target.onerror = null;
-                          e.target.src = 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=800&q=80';
-                        }}
-                      />
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+          <div className="min-w-0 p-4 sm:p-6 bg-obsidian-800/5 flex flex-col justify-between border-b md:border-b-0 md:border-r border-obsidian-800/10">
+            <ProductGallery product={watch} size="compact" />
 
             <div className="mt-4 pt-3 border-t border-obsidian-800/10 flex items-center gap-2 text-xs text-obsidian-800/70">
               <ShieldCheck className="w-4 h-4 text-emerald-600 flex-shrink-0" />
@@ -173,7 +112,7 @@ function ProductQuickView({ watch }) {
           </div>
 
           {/* Right Column: Watch Specs & Buying Actions */}
-          <div className="p-6 md:p-8 min-w-0 flex flex-col justify-between">
+          <div className="p-4 sm:p-6 md:p-8 min-w-0 [overflow-wrap:anywhere] flex flex-col justify-between">
             <div>
               <div className="flex items-center gap-2 mb-1.5">
                 <span className="text-xs uppercase font-bold text-gold-600 tracking-wider">
@@ -205,52 +144,18 @@ function ProductQuickView({ watch }) {
 
               {/* Price Row -> Contact for Price (Giá: Liên hệ) 1-Click WhatsApp Push */}
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-4 border-b border-obsidian-800/10">
-                <ContactPriceButton onClick={handleOrderViaWhatsApp} />
+                <ContactPriceButton disabled={isOutOfStock} onClick={handleOrderViaWhatsApp} />
                 <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold px-2.5 py-1">
-                  Bấm để gửi thông tin &amp; nhận báo giá qua WhatsApp
+                  {isOutOfStock ? 'Tạm hết hàng' : 'Bấm để gửi thông tin & nhận báo giá qua WhatsApp'}
                 </span>
               </div>
 
-              {/* 2-Variant Selector Cards */}
               <div className="mb-5">
-                <label className="block text-xs font-bold uppercase tracking-wider text-obsidian-950 mb-2">
-                  Select Calibre Movement &amp; Tier:
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {variants.map((v, idx) => {
-                    const isSelected = variantIndex === idx;
-                    return (
-                      <div
-                        key={idx}
-                        onClick={() => setVariantIndex(idx)}
-                        className={`p-3 border cursor-pointer transition-all ${
-                          isSelected
-                            ? 'border-gold-500 bg-gold-50/20 ring-1 ring-gold-500 shadow-sm'
-                            : 'border-obsidian-800/15 hover:border-obsidian-800/40 bg-white'
-                        }`}
-                      >
-                        <div className="flex items-start justify-between gap-1 mb-1">
-                          <div className="flex items-center gap-1.5">
-                            <span className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
-                              isSelected ? 'border-gold-500 bg-gold-500 text-obsidian-950' : 'border-neutral-400'
-                            }`}>
-                              {isSelected && <CheckCircle2 className="w-3.5 h-3.5 fill-gold-500 text-obsidian-950" />}
-                            </span>
-                            <span className="text-xs font-bold text-obsidian-950">
-                              {v.name}
-                            </span>
-                          </div>
-                        </div>
-                        <div className="font-mono font-extrabold text-xs text-[#008A38] mb-1">
-                          Giá: Liên hệ
-                        </div>
-                        <p className="text-[10px] text-obsidian-800/70 leading-relaxed">
-                          {v.desc}
-                        </p>
-                      </div>
-                    );
-                  })}
-                </div>
+                <VariantSelector
+                  variants={variants}
+                  selectedIndex={variantIndex}
+                  onSelect={setVariantIndex}
+                />
               </div>
 
               {/* Specs / Description / Data Sheet / Video Tabs */}
@@ -407,46 +312,8 @@ function ProductQuickView({ watch }) {
               )}
 
               {activeTab === 'datasheet' && (
-                /* Data Sheet Table (8 Exact Specifications Matching vsfwatch.cc) */
-                <div className="space-y-3 mb-6 animate-in fade-in duration-150">
-                  <div className="border border-obsidian-800/15 overflow-hidden text-xs">
-                    <table className="w-full text-left border-collapse">
-                      <tbody>
-                        <tr className="border-b border-obsidian-800/10 bg-neutral-50/80">
-                          <td className="p-2.5 font-bold text-[11px] text-obsidian-900 uppercase tracking-wider w-1/3">MODEL REFERENCE</td>
-                          <td className="p-2.5 font-mono text-obsidian-950 font-semibold">{watch.dataSheet?.modelReference || watch.modelCode || watch.name}</td>
-                        </tr>
-                        <tr className="border-b border-obsidian-800/10">
-                          <td className="p-2.5 font-bold text-[11px] text-obsidian-900 uppercase tracking-wider">FACTORY / VERSION</td>
-                          <td className="p-2.5 text-obsidian-950 font-bold">{watch.dataSheet?.factoryVersion || watch.factory || 'VSF Ultimate Edition'}</td>
-                        </tr>
-                        <tr className="border-b border-obsidian-800/10 bg-gold-50/30">
-                          <td className="p-2.5 font-bold text-[11px] text-gold-950 uppercase tracking-wider">MOVEMENT</td>
-                          <td className="p-2.5 font-mono font-bold text-gold-900">{watch.dataSheet?.movement || watch.movement || 'Dandong Super Clone'}</td>
-                        </tr>
-                        <tr className="border-b border-obsidian-800/10">
-                          <td className="p-2.5 font-bold text-[11px] text-obsidian-900 uppercase tracking-wider">BEZEL</td>
-                          <td className="p-2.5 text-obsidian-800">{watch.dataSheet?.bezel || watch.bezel || 'Cerachrom Ceramic'}</td>
-                        </tr>
-                        <tr className="border-b border-obsidian-800/10 bg-neutral-50/80">
-                          <td className="p-2.5 font-bold text-[11px] text-obsidian-900 uppercase tracking-wider">CASE MATERIAL</td>
-                          <td className="p-2.5 text-obsidian-800">{watch.dataSheet?.caseMaterial || watch.material || 'Solid 904L Oystersteel'}</td>
-                        </tr>
-                        <tr className="border-b border-obsidian-800/10">
-                          <td className="p-2.5 font-bold text-[11px] text-obsidian-900 uppercase tracking-wider">BRACELET</td>
-                          <td className="p-2.5 text-obsidian-800">{watch.dataSheet?.bracelet || 'Solid 904L Steel with Comfort Extension'}</td>
-                        </tr>
-                        <tr className="border-b border-obsidian-800/10 bg-neutral-50/80">
-                          <td className="p-2.5 font-bold text-[11px] text-obsidian-900 uppercase tracking-wider">CASE DIMENSIONS</td>
-                          <td className="p-2.5 font-mono text-obsidian-950 font-semibold">{watch.dataSheet?.caseDimensions || (watch.caseSize ? `${watch.caseSize} x 12.1 mm` : '40 mm x 12.1 mm')}</td>
-                        </tr>
-                        <tr>
-                          <td className="p-2.5 font-bold text-[11px] text-obsidian-900 uppercase tracking-wider">WATER RESISTANCE</td>
-                          <td className="p-2.5 text-emerald-700 font-bold">{watch.dataSheet?.waterResistance || watch.waterResistance || '50 Meters (Pressure Tested)'}</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
+                <div className="mb-6">
+                  <ProductDataSheet product={watch} />
                 </div>
               )}
 
@@ -501,23 +368,9 @@ function ProductQuickView({ watch }) {
               )}
 
               {/* Secondary Cart & Buy Now Actions */}
-              <div className="flex items-center gap-3">
-                <div className="flex items-center border border-obsidian-800/20 bg-white">
-                  <button
-                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                    disabled={isOutOfStock}
-                    className="px-3 py-2 text-obsidian-800 hover:bg-obsidian-800/10 font-bold"
-                  >
-                    -
-                  </button>
-                  <span className="px-3 py-2 font-mono font-bold text-xs">{quantity}</span>
-                  <button
-                    onClick={() => setQuantity(quantity + 1)}
-                    disabled={isOutOfStock}
-                    className="px-3 py-2 text-obsidian-800 hover:bg-obsidian-800/10 font-bold"
-                  >
-                    +
-                  </button>
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="w-32 shrink-0">
+                  <QuantityStepper value={quantity} onChange={setQuantity} disabled={isOutOfStock} />
                 </div>
 
                 <button

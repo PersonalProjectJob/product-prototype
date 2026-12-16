@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useStore } from '../context/StoreContext';
 import { X, Trash2, ShoppingBag, ArrowRight, ShieldCheck, Tag, Check, Truck } from 'lucide-react';
 import StorefrontAction, { WhatsAppAction } from './common/StorefrontAction';
+import QuantityStepper from './product/QuantityStepper';
 import StorefrontDialog from './common/StorefrontDialog';
 
 export default function CartDrawer() {
@@ -156,22 +157,13 @@ export default function CartDrawer() {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between mt-2 pt-2 border-t border-obsidian-800/5">
-                      {/* Quantity controls */}
-                      <div className="flex items-center border border-obsidian-800/20 text-xs">
-                        <button
-                          onClick={() => updateQuantity(product.id, variantName, -1)}
-                          className="px-2 py-0.5 hover:bg-obsidian-800/10 font-bold"
-                        >
-                          -
-                        </button>
-                        <span className="px-2 py-0.5 font-mono font-bold">{quantity}</span>
-                        <button
-                          onClick={() => updateQuantity(product.id, variantName, 1)}
-                          className="px-2 py-0.5 hover:bg-obsidian-800/10 font-bold"
-                        >
-                          +
-                        </button>
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-obsidian-800/5 pt-2">
+                      <div className="w-32">
+                        <QuantityStepper
+                          value={quantity}
+                          min={0}
+                          onChange={next => updateQuantity(product.id, variantName, next - quantity)}
+                        />
                       </div>
 
                       {/* Line Total -> Contact for Price */}
