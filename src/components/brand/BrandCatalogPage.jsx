@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useStore } from '../../context/StoreContext';
 import { matchesCatalogSearch } from '../../utils/catalogSearch';
+import FaqSection from '../common/FaqSection';
 import ProductCard from '../ProductCard';
 import UnmatchedExperienceSection from '../UnmatchedExperienceSection';
 import CatalogSort from './CatalogSort';
@@ -9,31 +10,16 @@ import {
   Filter,
   ArrowUpDown,
   ChevronRight,
-  ChevronDown,
   Sparkles,
   RefreshCw,
   Loader2,
-  HelpCircle,
   ShieldCheck,
   CheckCircle2,
   Clock,
   Truck
 } from 'lucide-react';
 
-const CURATED_BRAND_CARDS = [
-  { slug: 'rolex', name: 'Rolex', logo: '/figma-assets/brands/rolex.png' },
-  { slug: 'patek-philippe', name: 'Patek Philippe', logo: '/figma-assets/brands/patek-philippe.png' },
-  { slug: 'omega', name: 'Omega', logo: '/figma-assets/brands/omega.png' },
-  { slug: 'cartier', name: 'Cartier', logo: '/figma-assets/brands/cartier.png' },
-  { slug: 'breitling', name: 'Breitling', logo: '/figma-assets/brands/breitling.png' },
-  { slug: 'casio', name: 'Casio', logo: '/figma-assets/brands/casio.png' },
-  { slug: 'hublot', name: 'Hublot', logo: '/figma-assets/brands/hublot.png' },
-  { slug: 'tissot', name: 'Tissot', logo: '/figma-assets/brands/tissot.png' },
-  { slug: 'iwc', name: 'IWC', logo: '/figma-assets/brands/iwc.png' },
-  { slug: 'chanel', name: 'Chanel', logo: '/figma-assets/brands/chanel.png' },
-  { slug: 'tag-heuer', name: 'TAG Heuer', logo: '/figma-assets/brands/tag-heuer.png' },
-  { slug: 'audemars-piguet', name: 'Audemars Piguet', logo: '/figma-assets/brands/audemars-piguet.png' }
-];
+import BrandSelection from './BrandSelection';
 
 const resolveAsset = (src) => {
   if (typeof window !== 'undefined' && window.__FIGMA_ASSETS__ && window.__FIGMA_ASSETS__[src]) {
@@ -57,7 +43,6 @@ export default function BrandCatalogPage({ onBackToHome }) {
   const [pageNumber, setPageNumber] = useState(1);
   const [selectedCollection, setSelectedCollection] = useState(route.collection || 'All');
   const [sortBy, setSortBy] = useState('featured');
-  const [openFaqIndex, setOpenFaqIndex] = useState(0);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
 
   const sentinelRef = useRef(null);
@@ -250,38 +235,7 @@ export default function BrandCatalogPage({ onBackToHome }) {
         </nav>
 
         {/* 4. Frame 208: 12 Brand Selection Cards (Figma Node 2170:1403 - 1240x238) */}
-        <section aria-label="Brand Selection">
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-[10px]">
-            {CURATED_BRAND_CARDS.map((brand) => {
-              const isSelected = selectedBrand.toLowerCase() === brand.name.toLowerCase();
-
-              return (
-                <button
-                  key={brand.slug}
-                  type="button"
-                  onClick={() => handleBrandSelect(isSelected ? 'All' : brand.name)}
-                  aria-label={brand.name}
-                  aria-pressed={isSelected}
-                  className={`isolate flex h-[96px] items-center justify-center overflow-hidden rounded-[12px] transition-[background-color,box-shadow] duration-200 motion-reduce:transition-none focus:bg-neutral-100 focus:shadow-sm focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-neutral-500 sm:h-[109px] ${
-                    isSelected
-                      ? 'bg-neutral-100 shadow-sm'
-                      : 'bg-white hover:bg-neutral-100'
-                  }`}
-                >
-                  {/* Normalize the gray baked into the logo asset before blending with the button's background. */}
-                  <img
-                    src={resolveAsset(brand.logo)}
-                    alt=""
-                    className="h-auto w-full max-w-[190px] brightness-[1.114] mix-blend-multiply"
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none';
-                    }}
-                  />
-                </button>
-              );
-            })}
-          </div>
-        </section>
+        <BrandSelection selectedBrand={selectedBrand} onSelect={handleBrandSelect} resolveAsset={resolveAsset} />
 
         {/* 5. Listing Controls Bar (Figma Node 2170:1481) */}
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-2">
@@ -410,48 +364,13 @@ export default function BrandCatalogPage({ onBackToHome }) {
         </section>
 
         {/* 8. Frequently Asked Questions (Figma Node 2170:1510) */}
-        <section className="bg-gray-50/70 border border-gray-200/80 rounded-2xl p-6 sm:p-10 space-y-8">
-          <div className="max-w-2xl">
-            <span className="text-[11px] font-bold uppercase tracking-widest text-[#008A38] flex items-center gap-1.5 mb-1">
-              <HelpCircle className="w-4 h-4" /> Frequently Asked Questions
-            </span>
-            <h3 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-obsidian-950 font-heading">
-              Questions About Your Choices
-            </h3>
-            <p className="text-xs sm:text-sm text-gray-600 mt-1">
-              Common inquiries about our 1:1 super clone timepieces, water resistance, discounts, and dispatch procedure.
-            </p>
-          </div>
-
-          <div className="space-y-3">
-            {brandFaqs.map((faq, idx) => {
-              const isOpen = openFaqIndex === idx;
-              return (
-                <div
-                  key={idx}
-                  className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm transition-all"
-                >
-                  <button
-                    onClick={() => setOpenFaqIndex(isOpen ? -1 : idx)}
-                    className="w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 font-semibold text-xs sm:text-sm text-obsidian-950 hover:text-[#008A38] transition-colors"
-                  >
-                    <span>{faq.q}</span>
-                    <ChevronDown
-                      className={`w-4 h-4 text-gray-400 transition-transform duration-200 flex-shrink-0 ${
-                        isOpen ? 'rotate-180 text-[#008A38]' : ''
-                      }`}
-                    />
-                  </button>
-                  {isOpen && (
-                    <div className="px-4 sm:px-5 pb-5 pt-0 text-xs text-gray-600 leading-relaxed border-t border-gray-100 mt-2">
-                      {faq.a}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </section>
+        <FaqSection
+          id="brand-faq"
+          name="brand-faq"
+          title="Questions About Your Choices"
+          description="Common inquiries about our 1:1 super clone timepieces, water resistance, discounts, and dispatch procedure."
+          items={brandFaqs}
+        />
 
         {/* 9. An Unmatched Experience (Figma Node 2170:1524) */}
         <section className="pt-4">
